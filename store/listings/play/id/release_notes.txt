@@ -1,1 +1,3 @@
-Ditingkatkan: judul prakiraan per jam sekarang berbunyi “Jam-jam ke depan” agar sesuai dengan jam yang ditampilkan grafik.
+Diperbaiki: aplikasi tidak lagi macet saat memuat cuaca ketika layanan prakiraan lambat atau tidak tersedia. Dalam beberapa detik aplikasi beralih ke prakiraan cadangan, jadi Anda tetap bisa melaporkan penerbangan.
+
+Ditingkatkan: penerbangan yang Anda laporkan selalu disimpan dengan cuaca terbaru.

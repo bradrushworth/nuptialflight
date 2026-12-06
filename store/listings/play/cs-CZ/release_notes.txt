@@ -1,1 +1,3 @@
-Vylepšeno: nadpis hodinové předpovědi nyní zní „Nadcházející hodiny“, aby odpovídal hodinám, které graf zobrazuje.
+Opraveno: aplikace se už nezasekne při načítání počasí, když je služba předpovědi pomalá nebo nedostupná. Během několika sekund přepne na záložní předpověď, takže let můžete nahlásit i tak.
+
+Vylepšeno: nahlášené lety se vždy ukládají s aktuálním počasím.

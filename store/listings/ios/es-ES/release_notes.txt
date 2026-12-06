@@ -1,1 +1,3 @@
-Mejorado: el título del pronóstico por horas ahora dice «Próximas horas» para coincidir con las horas que muestra el gráfico.
+Corregido: la app ya no se queda atascada cargando el tiempo cuando el servicio de pronóstico va lento o no funciona. En pocos segundos cambia a un pronóstico de respaldo, así que puedes seguir reportando vuelos.
+
+Mejorado: los vuelos que reportas se guardan siempre con el tiempo actualizado.

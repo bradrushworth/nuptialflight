@@ -1,1 +1,3 @@
-İyileştirildi: saatlik tahmin başlığı artık “Önümüzdeki saatler” şeklinde; böylece grafikte gösterilen saatlerle uyumlu.
+Düzeltildi: hava tahmini servisi yavaş olduğunda ya da çalışmadığında uygulama artık hava durumunu yüklerken takılıp kalmıyor. Birkaç saniye içinde yedek bir tahmine geçiyor; böylece uçuş bildirmeye devam edebilirsiniz.
+
+İyileştirildi: bildirdiğiniz uçuşlar her zaman güncel hava durumuyla kaydediliyor.

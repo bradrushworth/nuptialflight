@@ -1,1 +1,3 @@
-Ulepszono: nagłówek prognozy godzinowej brzmi teraz „Najbliższe godziny”, aby pasował do godzin pokazywanych na wykresie.
+Naprawiono: aplikacja nie zawiesza się już podczas wczytywania pogody, gdy serwis prognoz działa wolno lub jest niedostępny. W ciągu kilku sekund przełącza się na prognozę zapasową, więc nadal możesz zgłosić lot.
+
+Ulepszono: zgłoszone loty są zawsze zapisywane z aktualną pogodą.
