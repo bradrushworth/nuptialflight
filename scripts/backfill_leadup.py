@@ -71,7 +71,9 @@ def env(name, default=None):
 
 
 def connect_arango():
-    url = env("ARANGO_URL", "https://api.bitbot.com.au:8530")
+    # The SSH tunnel in scripts/AGENTS.md. The public :8530 listener is not
+    # published on the new server (owner ruling 2026-11-22, nf-c43).
+    url = env("ARANGO_URL", "http://localhost:18529")
     db_name = env("ARANGO_DB_NAME", "nuptialFlight")
     # No default user: this script WRITES to `leadup`, and the read-only
     # `notebook` user cannot. The legacy app user it used to default to is

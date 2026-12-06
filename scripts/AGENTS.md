@@ -21,8 +21,10 @@ Training and stats read as `notebook`, a read-only user (grant `ro` on
 `nuptialFlight`; password reset 2026-11-01). Its password lives in
 `/root/nuptialflight-notebook-arango-password.txt` on the host and in the
 owner's `~/.nuptialflight/training.env`, which also holds the tunnel command.
-Reach ArangoDB through an SSH tunnel to the container's internal 8529; the
-public 8530 listener is being retired with the legacy users:
+Reach ArangoDB through an SSH tunnel to the container's internal 8529. The
+public 8530 listener is not published on the new server (owner ruling
+2026-11-22, docker-dwf), so every script and notebook defaults `ARANGO_URL`
+to the tunnel, `http://localhost:18529`:
 
 ```bash
 IP=$(ssh ubuntu@host.bitbot.net.au "docker inspect arangodb --format '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}'" | awk '{print $1}')

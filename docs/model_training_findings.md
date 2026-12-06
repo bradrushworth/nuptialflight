@@ -82,7 +82,9 @@ Neither candidate has been shipped; `lib/models/final_model.dart` and
 ## Pipeline notes
 
 - Training now runs directly from the live DB
-  (`https://api.bitbot.com.au:8530`, db `nuptialFlight`, coll `flights`)
+  (db `nuptialFlight`, coll `flights`, reached through the SSH tunnel in
+  `scripts/AGENTS.md` at `http://localhost:18529`; the public `:8530` listener is not
+  published on the new server)
   using python-arango with **server-side AQL projection**
   (`RETURN {field…}`) — ~30× faster than `RETURN f`.
 - ⚠️ Security: the DB contains a defaced collection ("u have been pwned

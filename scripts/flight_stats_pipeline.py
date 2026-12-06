@@ -18,7 +18,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # the previously committed password must be treated as rotated):
 #   set ARANGO_PASSWORD=...   (required; the training/'notebook' user's)
 #   set ARANGO_USER=notebook  (optional overrides below)
-ARANGO_URL = os.environ.get('ARANGO_URL', 'https://api.bitbot.com.au:8530')
+# ARANGO_URL defaults to the SSH tunnel in scripts/AGENTS.md; the public
+# :8530 listener is not published on the new server (nf-c43).
+ARANGO_URL = os.environ.get('ARANGO_URL', 'http://localhost:18529')
 ARANGO_DB = os.environ.get('ARANGO_DB_NAME', 'nuptialFlight')
 ARANGO_USER = os.environ.get('ARANGO_USER', 'notebook')
 ARANGO_PASSWORD = os.environ.get('ARANGO_PASSWORD')
