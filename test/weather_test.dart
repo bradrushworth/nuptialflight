@@ -7,9 +7,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  // These call the live, paid OpenWeatherMap API. The app sets no client
-  // timeout, and on 1 Nov 2026 the daily timeline took 30-40 s to answer, so
-  // the test runner's 30 s default failed three release builds in a row.
+  // These call the live, paid OpenWeatherMap API. On 1 Nov 2026 the daily
+  // timeline took 30-40 s to answer, so the test runner's 30 s default failed
+  // three release builds in a row. Since 6 Dec 2026 each request stops after
+  // WeatherFetcher.defaultRequestTimeout (12 s) and a failed 4.0 leg falls back
+  // to One Call 3.0, so 'Fetch Weather' passes during a 4.0 outage too; the
+  // two-minute limit stays for slow networks.
   group('Download', () {
     dotenv.load(fileName: 'assets/.env');
     WeatherFetcher weatherFetcher = WeatherFetcher(mockLocation: true);

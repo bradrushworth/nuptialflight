@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:nuptialflight/responses/onecall_response.dart';
 import 'package:nuptialflight/responses/reverse_geocoding_response.dart';
+import 'package:nuptialflight/responses/served_stale.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nuptialflight/responses/weather_response.dart';
 import 'package:nuptialflight/utils.dart';
@@ -63,9 +64,21 @@ class WeatherFetcher {
   double? _lat;
   double? _lon;
   final http.Client? _httpClient;
+  final Duration _requestTimeout;
 
-  WeatherFetcher({bool mockLocation = false, http.Client? httpClient})
-      : _httpClient = httpClient {
+  /// How long one OpenWeatherMap request may take. Healthy answers take under
+  /// 1.5 s. On 6 Dec 2026 the 4.0 daily timeline took 20 to 40 s and then
+  /// usually failed with a 502 or 504, and with no limit the page spun for
+  /// all of it. Past the limit the request counts as failed, so the
+  /// fallbacks below take over: One Call 3.0, then a recent cached copy.
+  static const Duration defaultRequestTimeout = Duration(seconds: 12);
+
+  WeatherFetcher(
+      {bool mockLocation = false,
+      http.Client? httpClient,
+      Duration requestTimeout = defaultRequestTimeout})
+      : _httpClient = httpClient,
+        _requestTimeout = requestTimeout {
     // In debug WEB builds, default to a hardwired (mock) location so the first
     // page renders without the slow/blocking browser geolocation prompt. Mobile
     // debug builds and all release builds still use real GPS. Callers can also
@@ -256,6 +269,40 @@ class WeatherFetcher {
     _lon = lon;
   }
 
+  /// GET [url] within the request time limit.
+  Future<http.Response> _get(String url) =>
+      (_httpClient?.get(Uri.parse(url)) ?? http.get(Uri.parse(url)))
+          .timeout(_requestTimeout);
+
+  /// Reads a cache entry: its body, and whether it is still within [ttl].
+  /// Null when there is no entry, it is corrupt, or it is past the grace.
+  ({String body, bool fresh})? _readCache(
+      SharedPreferences? prefs, String key, Duration ttl) {
+    final raw = prefs?.getString(key);
+    if (raw == null) return null;
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final ts = (map['ts'] as int?) ?? 0;
+      final age = DateTime.now().millisecondsSinceEpoch - ts;
+      if (age >= (ttl + _staleGrace).inMilliseconds) return null;
+      return (body: map['body'] as String, fresh: age < ttl.inMilliseconds);
+    } catch (_) {
+      return null; // Corrupt entry - treat as absent.
+    }
+  }
+
+  /// Fetches [url] through the response cache.
+  ///
+  /// A fresh cache entry is returned as is. Otherwise the request is made, and
+  /// if it fails (no answer within the time limit, no connection, or a status
+  /// other than 200) the stand-ins are tried in order:
+  ///   1. [fallback], a fresh answer from another endpoint (not on a 429:
+  ///      the rate limit is per key, so it would only spend another call);
+  ///   2. an expired entry still within the grace, under this key or, failing
+  ///      that, under [staleDt]'s key. It comes back marked [ServedStale]: it
+  ///      may be shown but never recorded.
+  /// With neither, the failure is reported as an [Exception] the error screen
+  /// can show.
   Future<T> _fetchCached<T>({
     required String url,
     required String endpoint,
@@ -264,6 +311,8 @@ class WeatherFetcher {
     required T Function(String body) parse,
     String? rateLimitMessage,
     int? dt,
+    int? staleDt,
+    Future<T> Function()? fallback,
   }) async {
     SharedPreferences? prefs;
     try {
@@ -275,59 +324,101 @@ class WeatherFetcher {
       prefs = null;
     }
     final key = _cacheKey(endpoint, dt: dt);
-    final raw = prefs?.getString(key);
-    // An expired entry still young enough to show if the refresh fails.
-    String? staleBody;
-    if (raw != null) {
+    final cached = _readCache(prefs, key, ttl);
+    if (cached != null && cached.fresh) {
       try {
-        final map = jsonDecode(raw) as Map<String, dynamic>;
-        final ts = (map['ts'] as int?) ?? 0;
-        final age = DateTime.now().millisecondsSinceEpoch - ts;
-        if (age < ttl.inMilliseconds) {
-          return parse(map['body'] as String);
-        }
-        if (age < (ttl + _staleGrace).inMilliseconds) {
-          staleBody = map['body'] as String;
-        }
+        return parse(cached.body);
       } catch (_) {
-        // Corrupt entry - fall through to a fresh network fetch.
+        // Unparseable entry - fall through to a fresh network fetch.
       }
     }
-    final http.Response response;
+
+    http.Response? response;
+    Object? failure;
+    StackTrace? failureStack;
     try {
-      response = await (_httpClient?.get(Uri.parse(url)) ?? http.get(Uri.parse(url)));
-    } catch (e) {
-      if (staleBody != null) {
-        developer.log('$endpoint: $e; showing the cached response',
-            name: 'WeatherFetcher');
-        return parse(staleBody);
+      response = await _get(url);
+    } catch (e, s) {
+      failure = e;
+      failureStack = s;
+    }
+    final int? status = response?.statusCode;
+    if (response != null && status == 200) {
+      final body = response.body;
+      try {
+        await prefs?.setString(
+          key,
+          jsonEncode({'ts': DateTime.now().millisecondsSinceEpoch, 'body': body}),
+        );
+      } catch (_) {
+        // Persistence is best-effort; never block the UI on a write failure.
       }
-      rethrow;
+      return parse(body);
     }
-    if (response.statusCode != 200 && staleBody != null) {
-      developer.log(
-          '$endpoint: HTTP ${response.statusCode}; showing the cached response',
-          name: 'WeatherFetcher');
-      return parse(staleBody);
+
+    final String reason = status != null
+        ? 'HTTP $status'
+        : failure is TimeoutException
+            ? 'no answer in ${_requestTimeout.inSeconds} s'
+            : '$failure';
+    if (fallback != null && status != 429) {
+      try {
+        final T result = await fallback();
+        developer.log('$endpoint: $reason; using the fallback',
+            name: 'WeatherFetcher');
+        return result;
+      } catch (e) {
+        developer.log('$endpoint: $reason; the fallback failed too: $e',
+            name: 'WeatherFetcher');
+      }
     }
-    if (response.statusCode == 429 && rateLimitMessage != null) {
+
+    for (final stale in [
+      cached,
+      if (staleDt != null) _readCache(prefs, _cacheKey(endpoint, dt: staleDt), ttl),
+    ]) {
+      if (stale == null) continue;
+      try {
+        final T result = parse(stale.body);
+        if (result is ServedStale) result.servedStale = true;
+        developer.log('$endpoint: $reason; showing the cached response',
+            name: 'WeatherFetcher');
+        return result;
+      } catch (_) {
+        // Unparseable entry - try the next one.
+      }
+    }
+
+    if (status == 429 && rateLimitMessage != null) {
       throw Exception(rateLimitMessage);
     }
-    if (response.statusCode != 200) {
+    if (status != null) {
       // Never the body: an outage returns the provider's HTML error page.
-      throw Exception('$errorPrefix!\n\nHTTP ${response.statusCode}');
+      throw Exception('$errorPrefix!\n\nHTTP $status');
     }
-    final body = response.body;
-    try {
-      await prefs?.setString(
-        key,
-        jsonEncode({'ts': DateTime.now().millisecondsSinceEpoch, 'body': body}),
-      );
-    } catch (_) {
-      // Persistence is best-effort; never block the UI on a write failure.
+    if (failure is TimeoutException) {
+      throw Exception('$errorPrefix!\n\nThe weather service did not answer. '
+          'Please try again in a few minutes.');
     }
-    return parse(body);
+    Error.throwWithStackTrace(failure!, failureStack!);
   }
+
+  /// One Call 3.0, the stand-in for a failed 4.0 timeline request. [exclude]
+  /// names the blocks NOT wanted, so the answer carries only the one being
+  /// replaced. A paid call, made only when the 4.0 request has failed (see
+  /// the call budget in AGENTS.md).
+  Future<OneCallResponse> _fetchOneCall3({required String exclude}) async {
+    final url =
+        'https://api.openweathermap.org/data/3.0/onecall?lat=$_lat&lon=$_lon&appid=${dotenv.env['OPENWEATHERMAP_API_KEY']}&units=metric&exclude=$exclude';
+    print("fallbackUrl=${redactUrl(url)}");
+    final response = await _get(url);
+    if (response.statusCode != 200) {
+      throw Exception('One Call 3.0: HTTP ${response.statusCode}');
+    }
+    return OneCallResponse.fromOneCall3Json(jsonDecode(response.body));
+  }
+
+
   Future<ReverseGeocodingResponse> fetchReverseGeocoding() async {
     if (_lat == null || _lon == null)
       throw Exception(
@@ -440,10 +531,17 @@ class WeatherFetcher {
       url: dailyUrl,
       endpoint: 'onecall_daily',
       dt: todayUtcDay,
+      // The key changes at UTC midnight (11:00 in Canberra in summer), which
+      // used to hide that morning's forecast from the stale fallback. The
+      // split below re-buckets it against now, so daily[0] is still today.
+      staleDt: todayUtcDay - 1,
       ttl: _ttlForecast,
       errorPrefix: 'Failed to download daily weather',
       rateLimitMessage: 'The app has exceeded global usage limited. Please try again later!',
       parse: (b) => OneCallResponse.fromTimelineJson(jsonDecode(b), TimelineKind.daily),
+      // 3.0's daily block starts at location-local today, so the split
+      // below leaves the lead-up empty: no leadup document that time.
+      fallback: () => _fetchOneCall3(exclude: 'current,minutely,hourly,alerts'),
     );
     final split = splitDaily(resp.daily ?? const <Daily>[], resp.timezoneOffset ?? 0, nowUtcSeconds);
     // Cap the 9-record convention case (the local-day-floored window can
@@ -478,6 +576,8 @@ class WeatherFetcher {
         errorPrefix: 'Failed to download hourly weather',
         rateLimitMessage: 'The app has exceeded global usage limited. Please try again later!',
         parse: (b) => OneCallResponse.fromTimelineJson(jsonDecode(b), TimelineKind.hourly),
+        // 3.0's hourly block starts at the current hour, as the 4.0 page does.
+        fallback: () => _fetchOneCall3(exclude: 'current,minutely,daily,alerts'),
       ),
       fetchDailyWeather(),
     ]);
@@ -486,6 +586,9 @@ class WeatherFetcher {
     final dailyResp = results[1];
     merged.daily = dailyResp.daily;
     merged.leadUpDaily = dailyResp.leadUpDaily;
+    // Either leg read from an expired cache makes the whole forecast unfit
+    // to record.
+    merged.servedStale = merged.servedStale || dailyResp.servedStale;
     return merged;
   }
 

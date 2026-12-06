@@ -343,6 +343,11 @@ class ReportApi {
         weather == null ||
         historical == null ||
         current == null ||
+        // Weather kept from before a failed refresh describes an earlier
+        // hour; as a recording it would mislabel the sighting (ServedStale).
+        weather.servedStale ||
+        historical.servedStale ||
+        current.servedStale ||
         leadUpDays < 0 ||
         leadUpDays > 7 ||
         (sighting &&
@@ -418,8 +423,9 @@ class ReportApi {
   ///
   /// A sighting is a training label, so the caller must only thank the user
   /// when this is true. It is false for every way a report can be lost: no
-  /// API configured, weather not loaded, no snapshot could be made, or the
-  /// server refused the sighting (rate limit, expired handle, validation).
+  /// API configured, weather not loaded or only a stale copy of it (the
+  /// caller should refresh first), no snapshot could be made, or the server
+  /// refused the sighting (rate limit, expired handle, validation).
   Future<bool> updateWeather(
     String? version,
     String? buildNumber,

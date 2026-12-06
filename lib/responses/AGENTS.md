@@ -5,9 +5,10 @@ directly.
 
 | File | Covers |
 |---|---|
-| `onecall_response.dart` | One Call 4.0 timeline (`OneCallResponse`, `Current`, `Hourly`, `Daily`, `Temp`, `Rain`, …) |
+| `onecall_response.dart` | One Call 4.0 timeline (`OneCallResponse`, `Current`, `Hourly`, `Daily`, `Temp`, `Rain`, …); `fromOneCall3Json` reads the 3.0 fallback |
 | `weather_response.dart` | Current Weather 2.5 (used only for the place `name`) |
 | `reverse_geocoding_response.dart` | Geocoding 1.0 reverse lookup |
+| `served_stale.dart` | `ServedStale`: set on a response read from an expired cache; shown, never recorded |
 
 ## Parse defensively — the live API disagrees with its docs
 
@@ -16,7 +17,7 @@ was a shipped bug:
 
 | Reality | Handling |
 |---|---|
-| `/timeline/1day` **never** sends `dew_point` | estimated via `estimateDewPoint()` in `nuptials.dart` |
+| `/timeline/1day` **never** sends `dew_point` (a live Canberra page on 6 Dec 2026 did include it, so it may vary) | estimated via `estimateDewPoint()` in `nuptials.dart` |
 | `pop` absent on today/past daily records | defaults to `0` (matches training `fillna(0)`) |
 | Int-typed fields (`pressure`, …) arrive as doubles | coerced through `_asInt` |
 | Timeline pages come back short or empty | kind-aware parsing yields empty lists, never null-both |

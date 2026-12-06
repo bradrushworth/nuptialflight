@@ -23,6 +23,11 @@ doc to `flight: 'yes'` with a queen `size` (small/medium/large).
 
 - `weather.daily[0]` is the **location-local today** (guaranteed by
   `WeatherFetcher.splitDaily`); `daily[1..7]` are the forecast. No past days.
+- When a One Call 4.0 leg fails (since 6 Dec 2026, nf-voi), that leg is
+  recorded from One Call 3.0 instead. Same keys, as in the 3.0-era history:
+  daily records then carry `pop` and `wind_gust`, and `hourly` has 48 records,
+  not 20. Such a report writes no `leadup` document. Weather served from an
+  expired cache is never recorded.
 - Training reads `tgt: f.flight == 'yes'` — everything else is an implicit
   negative. See `docs/model_training_findings.md` for the label caveats.
 - This schema is what years of stored history use. **Do not change it.**

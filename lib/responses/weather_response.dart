@@ -1,3 +1,5 @@
+import 'served_stale.dart';
+
 ///
 /// https://javiercbk.github.io/json_to_dart/
 ///
@@ -5,7 +7,7 @@
 /// (`/data/2.5/weather`). Despite the name it is a *snapshot* of the present
 /// conditions at a single location (used here mainly for the reverse-geocoded
 /// `name`/place label and as the `current` collection stored in ArangoDB).
-class CurrentWeatherResponse {
+class CurrentWeatherResponse with ServedStale {
   Coordinates? coord;
   List<WeatherDescription>? weather;
   String? base;
