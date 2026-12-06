@@ -59,7 +59,9 @@ HOURLY_BASE = ['lat', 'lon', 'hemisphere', 'sin_doy', 'cos_doy', 'hour',
 
 
 def connect():
-    url = os.environ.get('ARANGO_URL', 'https://api.bitbot.com.au:8530')
+    # The SSH tunnel in scripts/AGENTS.md. The public :8530 listener is not
+    # published on the new server (owner ruling 2026-11-22, nf-c43).
+    url = os.environ.get('ARANGO_URL', 'http://localhost:18529')
     dbname = os.environ.get('ARANGO_DB_NAME', 'nuptialFlight')
     # The read-only training user. The legacy app user this used to default
     # to is being retired with the direct-DB clients (nf-l0i.4).
