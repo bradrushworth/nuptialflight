@@ -1,1 +1,3 @@
-Ditambah baik: tajuk ramalan setiap jam kini berbunyi “Jam-jam akan datang” supaya sepadan dengan jam yang dipaparkan carta.
+Dibaiki: aplikasi tidak lagi tersekat semasa memuatkan cuaca apabila perkhidmatan ramalan perlahan atau tidak berfungsi. Dalam beberapa saat ia beralih kepada ramalan sandaran, jadi anda masih boleh melaporkan penerbangan.
+
+Ditambah baik: penerbangan yang anda laporkan sentiasa disimpan dengan cuaca terkini.

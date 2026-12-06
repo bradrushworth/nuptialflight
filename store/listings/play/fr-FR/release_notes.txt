@@ -1,1 +1,3 @@
-Amélioré : le titre des prévisions horaires affiche désormais « Prochaines heures » pour correspondre aux heures que montre le graphique.
+Corrigé : l'app ne reste plus bloquée sur le chargement de la météo quand le service de prévisions est lent ou indisponible. Elle passe en quelques secondes à une prévision de secours, pour que vous puissiez toujours signaler un vol.
+
+Amélioré : les vols que vous signalez sont toujours enregistrés avec une météo à jour.

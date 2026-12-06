@@ -1,1 +1,3 @@
-Melhorado: o título da previsão por hora agora diz “Próximas horas” para corresponder às horas que o gráfico mostra.
+Corrigido: o app não fica mais travado carregando o clima quando o serviço de previsão está lento ou fora do ar. Em poucos segundos ele passa para uma previsão de reserva, então você ainda pode relatar um voo.
+
+Melhorado: os voos que você relata são sempre salvos com o clima atualizado.

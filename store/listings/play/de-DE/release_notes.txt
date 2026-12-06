@@ -1,1 +1,3 @@
-Verbessert: Die Überschrift der Stundenvorhersage lautet jetzt „Nächste Stunden“ und passt so zu den Stunden, die das Diagramm zeigt.
+Behoben: Die App bleibt nicht mehr beim Laden des Wetters hängen, wenn der Wetterdienst langsam oder nicht erreichbar ist. Sie wechselt innerhalb von Sekunden zu einer Ersatzvorhersage, sodass sich ein Flug weiterhin melden lässt.
+
+Verbessert: Gemeldete Flüge werden immer mit aktuellem Wetter gespeichert.
