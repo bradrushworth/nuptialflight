@@ -137,6 +137,13 @@ class _MyHomePageState extends State<MyHomePage> {
   CurrentWeatherResponse? _currentWeather;
   OneCallResponse? _historical;
   OneCallResponse? _weather;
+
+  /// True when what is on screen came from an expired cache after a failed
+  /// refresh: fine to show, never to record (see ServedStale).
+  bool get _weatherIsStale =>
+      (_weather?.servedStale ?? false) ||
+      (_historical?.servedStale ?? false) ||
+      (_currentWeather?.servedStale ?? false);
   // `loaded` gates the first-paint spinner; `errorMessage` drives the error screen.
   OneCallResponse? _leadUp;
   bool loaded = false;
@@ -753,6 +760,14 @@ class _MyHomePageState extends State<MyHomePage> {
       // outcome is known.
       duration: const Duration(minutes: 1),
     ));
+    // A forecast kept from before a failed refresh describes an earlier hour
+    // and is never recorded (ServedStale), so get a fresh one first. The
+    // One Call 3.0 fallback usually provides it even during an outage. If it
+    // cannot, updateWeather refuses and the user is told it was not saved.
+    if (_weatherIsStale) {
+      await _getWeather();
+      if (!mounted) return;
+    }
     final bool saved = await ReportApi().updateWeather(
       version,
       buildNumber,

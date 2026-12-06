@@ -136,14 +136,32 @@ geocoding calls are free-tier. Per cache-miss:
 | Historical | ~1/day (`/timemachine`) | ~1/day (1h timeline) | 30-day cache, keyed per day+location |
 | Background refresh | 1 | **1** (`fetchDailyWeather`) | hourly leg deliberately not fetched |
 | Lead-up collection | — | **0** | piggybacks the daily call |
+| 3.0 fallback | — | **+1 per failed leg** | only when a 4.0 hourly or daily request fails (not on 429); not cached |
 | Backfill script | — | 1/row, one-time | operator-run, throttled 1 rps |
 
 Caching (30-min TTL, keys include rounded lat/lon; the daily key is also
 day-anchored) bounds all of the above. When touching this area, never add a
-paid call to a hot path without updating this table. If a refresh fails (an
-exception or any non-200, 429 included), `_fetchCached` serves the expired
-entry for up to 12 h past its TTL instead of an error screen. Error messages
-carry the HTTP status, never the response body.
+paid call to a hot path without updating this table.
+
+**When a refresh fails** (6 Dec 2026, nf-voi; the 4.0 daily timeline answered
+in 20-40 s with a 502/504, as on 1 Nov). Every OpenWeatherMap request has a
+12 s limit (`WeatherFetcher.defaultRequestTimeout`); past it the request counts
+as failed. `_fetchCached` then tries, in order:
+1. **One Call 3.0** for the failed leg (`/data/3.0/onecall`, the other blocks
+   excluded). A fresh answer: it is shown AND recorded. Its daily block starts
+   at local today, so the lead-up is empty and no `leadup` document is written
+   that time. Its records are the 3.0 shapes most of the training history was
+   recorded from, with `pop` and `wind_gust`, which 4.0 daily lacks. Skipped on
+   a 429, since the rate limit is per key.
+2. **The expired cache entry**, up to 12 h past its TTL. For the daily leg the
+   previous UTC day's key is tried too, because the key changes at UTC midnight
+   (11:00 in Canberra in summer). It comes back marked `servedStale`
+   (`lib/responses/served_stale.dart`): it is shown but **never recorded**. It
+   describes an earlier hour, and training reads `hourly[0]` as the hour of the
+   sighting. `ReportApi` refuses to send it, and the report button fetches
+   fresh weather first.
+3. Otherwise the error screen. Error messages carry the HTTP status, never the
+   response body.
 
 ## The model contract (do not break this)
 

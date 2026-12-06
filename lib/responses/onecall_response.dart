@@ -10,6 +10,9 @@
 ///
 /// See https://openweathermap.org/api/one-call-4
 ///
+library;
+
+import 'served_stale.dart';
 
 /// Parse a precipitation value that may be either a bare number (3.0-style
 /// daily `rain`/`snow`) or an object with a `1h` key (4.0-style).
@@ -25,7 +28,7 @@ int? _asInt(dynamic value) => value is num ? value.round() : null;
 
 enum TimelineKind { hourly, daily }
 
-class OneCallResponse {
+class OneCallResponse with ServedStale {
   num? lat;
   num? lon;
   String? timezone;
@@ -88,6 +91,27 @@ class OneCallResponse {
       daily = data.map((v) => Daily.fromJson(v as Map<String, dynamic>)).toList();
     } else {
       hourly = data.map((v) => Hourly.fromJson(v as Map<String, dynamic>)).toList();
+    }
+  }
+
+  /// One Call 3.0 (`/data/3.0/onecall`), the stand-in when a 4.0 timeline
+  /// request fails. It returns the blocks it was not told to exclude:
+  /// `hourly` (48 hours from the current hour) and `daily` (8 days from
+  /// location-local today). The record shapes are the ones [Hourly] and
+  /// [Daily] were written for, and most of the stored training history was
+  /// recorded from this API.
+  OneCallResponse.fromOneCall3Json(Map<String, dynamic> json) {
+    lat = json['lat'];
+    lon = json['lon'];
+    timezone = json['timezone'];
+    timezoneOffset = json['timezone_offset'];
+    final h = json['hourly'];
+    if (h is List) {
+      hourly = h.map((v) => Hourly.fromJson(v as Map<String, dynamic>)).toList();
+    }
+    final d = json['daily'];
+    if (d is List) {
+      daily = d.map((v) => Daily.fromJson(v as Map<String, dynamic>)).toList();
     }
   }
 

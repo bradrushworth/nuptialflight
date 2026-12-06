@@ -907,6 +907,73 @@ void main() {
       );
     });
 
+    group('weather kept from before a failed refresh', () {
+      // It is shown so the page is not blank during an outage, but it
+      // describes an earlier hour (up to 12 h earlier). Training reads
+      // forecast.hourly[0] as the hour of the sighting and daily[0] as its
+      // day, so it must never become a recording.
+      OneCallResponse staleForecast() => OneCallResponse(
+            lat: -35.3,
+            lon: 149.1,
+            daily: [Daily(dt: 1791158400)],
+          )..servedStale = true;
+      CurrentWeatherResponse staleCurrent() => CurrentWeatherResponse(
+            coord: Coordinates(lat: -35.3, lon: 149.1),
+            dt: 1791158400,
+          )..servedStale = true;
+
+      test('a stale forecast is never sent', () async {
+        final requests = <http.Request>[];
+        final facade = facadeFor(
+          requests,
+          (request) => handle('h1', request.method == 'POST' ? 201 : 200),
+        );
+        await facade.createWeather('2.29.1', '165', staleForecast(), historical,
+            current, leadUpDays: 0);
+        expect(
+          await facade.updateWeather('2.29.1', '165', 'medium', staleForecast(),
+              historical, current, leadUpDays: 0),
+          isFalse,
+        );
+        expect(requests, isEmpty);
+      });
+
+      test('stale current conditions are never sent', () async {
+        final requests = <http.Request>[];
+        final facade = facadeFor(
+          requests,
+          (request) => handle('h1', request.method == 'POST' ? 201 : 200),
+        );
+        await facade.createWeather('2.29.1', '165', forecast, historical,
+            staleCurrent(), leadUpDays: 0);
+        expect(
+          await facade.updateWeather('2.29.1', '165', 'medium', forecast,
+              historical, staleCurrent(), leadUpDays: 0),
+          isFalse,
+        );
+        expect(requests, isEmpty);
+      });
+
+      test('a stale load does not leave an older snapshot to report against', () async {
+        // Fresh at 9:00 (snapshot "old"), stale at 10:00: a report sent with
+        // fresh weather afterwards must get a snapshot of its own.
+        final requests = <http.Request>[];
+        var creates = 0;
+        final facade = facadeFor(requests, (request) {
+          if (request.method == 'POST') {
+            return handle(++creates == 1 ? 'old' : 'new', 201);
+          }
+          return handle(request.url.path.contains('/old/') ? 'old' : 'new', 200);
+        });
+        await create(facade);
+        await facade.createWeather('2.29.1', '165', staleForecast(), historical,
+            current, leadUpDays: 0);
+        expect(await report(facade), isTrue);
+        expect(requests.map((r) => r.method), ['POST', 'POST', 'PUT']);
+        expect(requests.last.url.path, '/nuptialflight/v1/snapshots/new/sighting');
+      });
+    });
+
     test('a no-flight report sends an explicit null size', () async {
       // The server reads a null size as "looked, saw nothing" and stores
       // flight: unknown. Dropping the key instead would change its meaning.
