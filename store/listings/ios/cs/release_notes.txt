@@ -1,3 +1,1 @@
-Opraveno: aplikace se už nezasekne při načítání počasí, když je služba předpovědi pomalá nebo nedostupná. Během několika sekund přepne na záložní předpověď, takže let můžete nahlásit i tak.
-
-Vylepšeno: nahlášené lety se vždy ukládají s aktuálním počasím.
+Vylepšeno: aktualizace na pozadí jsou spolehlivější a je opraven vzácný pád aplikace.

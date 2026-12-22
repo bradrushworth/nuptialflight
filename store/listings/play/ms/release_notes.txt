@@ -1,3 +1,1 @@
-Dibaiki: aplikasi tidak lagi tersekat semasa memuatkan cuaca apabila perkhidmatan ramalan perlahan atau tidak berfungsi. Dalam beberapa saat ia beralih kepada ramalan sandaran, jadi anda masih boleh melaporkan penerbangan.
-
-Ditambah baik: penerbangan yang anda laporkan sentiasa disimpan dengan cuaca terkini.
+Ditambah baik: kemas kini di latar belakang lebih boleh dipercayai, dan ranap yang jarang berlaku telah dibaiki.

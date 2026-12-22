@@ -1,3 +1,1 @@
-Fixed: the app no longer gets stuck loading the weather when the forecast service is slow or down. It switches to a backup forecast within seconds, so you can still report a flight.
-
-Improved: flights you report are always saved with up-to-date weather.
+Improved: background updates are more reliable, and a rare crash is fixed.

@@ -1,3 +1,1 @@
-Opgelost: de app blijft niet meer hangen bij het laden van het weer als de weerdienst traag of onbereikbaar is. Binnen enkele seconden schakelt hij over op een reservevoorspelling, zodat je nog steeds een vlucht kunt melden.
-
-Verbeterd: gemelde vluchten worden altijd opgeslagen met actueel weer.
+Verbeterd: updates op de achtergrond zijn betrouwbaarder en een zeldzame crash is opgelost.
