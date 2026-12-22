@@ -1,3 +1,1 @@
-Naprawiono: aplikacja nie zawiesza się już podczas wczytywania pogody, gdy serwis prognoz działa wolno lub jest niedostępny. W ciągu kilku sekund przełącza się na prognozę zapasową, więc nadal możesz zgłosić lot.
-
-Ulepszono: zgłoszone loty są zawsze zapisywane z aktualną pogodą.
+Ulepszono: aktualizacje w tle są bardziej niezawodne, a rzadka awaria aplikacji została naprawiona.

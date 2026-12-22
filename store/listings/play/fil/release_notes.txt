@@ -1,3 +1,1 @@
-Naayos: hindi na naiipit ang app sa pag-load ng panahon kapag mabagal o hindi gumagana ang serbisyo ng forecast. Lumilipat ito sa backup na forecast sa loob ng ilang segundo, kaya makakapag-report ka pa rin ng flight.
-
-Pinahusay: ang mga flight na nire-report mo ay laging nase-save kasama ang pinakabagong panahon.
+Pinahusay: mas maaasahan na ang mga update sa background, at naayos ang isang bihirang pag-crash.

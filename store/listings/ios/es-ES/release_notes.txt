@@ -1,3 +1,1 @@
-Corregido: la app ya no se queda atascada cargando el tiempo cuando el servicio de pronóstico va lento o no funciona. En pocos segundos cambia a un pronóstico de respaldo, así que puedes seguir reportando vuelos.
-
-Mejorado: los vuelos que reportas se guardan siempre con el tiempo actualizado.
+Mejorado: las actualizaciones en segundo plano son más fiables y se ha corregido un cierre inesperado poco frecuente.
