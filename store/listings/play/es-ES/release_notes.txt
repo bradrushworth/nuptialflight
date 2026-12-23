@@ -1,1 +1,2 @@
+Corregido: algunos vuelos reportados cerca de ti no se notificaban y otros se notificaban dos veces.
 Mejorado: las actualizaciones en segundo plano son más fiables y se ha corregido un cierre inesperado poco frecuente.

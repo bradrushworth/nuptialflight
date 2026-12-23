@@ -1,1 +1,2 @@
+Opgelost: voor sommige vluchten die in de buurt waren gemeld kwam geen melding, en voor andere kwamen er twee.
 Verbeterd: updates op de achtergrond zijn betrouwbaarder en een zeldzame crash is opgelost.

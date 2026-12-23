@@ -21,52 +21,115 @@ void main() {
     });
   });
 
-  group('reportWindowMinutes', () {
-    final now = DateTime.utc(2026, 8, 25, 12, 0);
+  group('checkNearbyReports', () {
+    final start = DateTime.utc(2026, 12, 23, 12, 0);
+    late String? stored;
+    late List<(int, int)> alerts;
 
-    test('uses the default window when nothing has been checked yet', () {
-      expect(reportWindowMinutes(now: now, lastCheck: null),
-          defaultReportWindowMinutes);
+    setUp(() {
+      stored = null;
+      alerts = [];
     });
 
-    test('uses the elapsed time between checks in the normal case', () {
-      expect(
-          reportWindowMinutes(
-              now: now, lastCheck: now.subtract(const Duration(minutes: 47))),
-          47);
+    Map<String, dynamic> report(String key, [int distance = 10]) =>
+        {'key': key, 'distance': distance};
+
+    /// One background pass [after] the start, with the API answering [rows]
+    /// (null: the lookup failed). Returns the window that was asked for.
+    Future<int> pass(List? rows, {Duration after = Duration.zero}) async {
+      late int asked;
+      await checkNearbyReports(
+        lookUp: (minutes) async {
+          asked = minutes;
+          return rows;
+        },
+        load: () async => stored,
+        save: (value) async => stored = value,
+        alert: (numFlights, closestKm) async =>
+            alerts.add((numFlights, closestKm)),
+        now: start.add(after),
+      );
+      return asked;
+    }
+
+    test('the first pass after install is silent and records what is there',
+        () async {
+      await pass([report('old')]);
+      expect(alerts, isEmpty);
+      await pass([report('old')], after: const Duration(minutes: 30));
+      expect(alerts, isEmpty);
     });
 
-    test('never looks further back than the maximum window', () {
-      // The regression: a last_check_date restored by Android Auto Backup can
-      // predate the install by days, which produced a 2911-minute lookback and
-      // a "current flight" push about sightings two days old.
-      expect(
-          reportWindowMinutes(
-              now: now, lastCheck: now.subtract(const Duration(minutes: 2911))),
-          maxReportWindowMinutes);
-      expect(
-          reportWindowMinutes(
-              now: now, lastCheck: now.subtract(const Duration(days: 400))),
-          maxReportWindowMinutes);
+    test('an empty first pass still counts, so the next sighting alerts',
+        () async {
+      await pass([]);
+      await pass([report('a', 12)], after: const Duration(minutes: 30));
+      expect(alerts, [(1, 12)]);
     });
 
-    test('the maximum window keeps the alert honestly current', () {
-      expect(maxReportWindowMinutes, lessThanOrEqualTo(180));
-      expect(maxReportWindowMinutes,
-          greaterThanOrEqualTo(defaultReportWindowMinutes));
+    test('a failed check loses nothing', () async {
+      // The regression: the check time was saved before the lookup, and a
+      // failed lookup looked like "no flights", so everything reported while
+      // the phone was offline was never announced.
+      await pass([]);
+      final before = stored;
+      await pass(null, after: const Duration(minutes: 30));
+      expect(stored, before);
+      expect(alerts, isEmpty);
+      await pass([report('a')], after: const Duration(minutes: 60));
+      expect(alerts, [(1, 10)]);
     });
 
-    test('falls back to the default when the stored check is not in the past',
-        () {
-      // A clock change, or prefs restored from a device in another timezone,
-      // can leave a future timestamp: that must not mean a zero or negative
-      // window.
-      expect(reportWindowMinutes(now: now, lastCheck: now),
-          defaultReportWindowMinutes);
-      expect(
-          reportWindowMinutes(
-              now: now, lastCheck: now.add(const Duration(hours: 9))),
-          defaultReportWindowMinutes);
+    test('a failed first pass does not use up the silent one', () async {
+      await pass(null);
+      await pass([report('old')], after: const Duration(minutes: 30));
+      expect(alerts, isEmpty);
+    });
+
+    test('a second check seconds later does not repeat the alert', () async {
+      // The regression: under a minute since the last check fell back to a
+      // 30-minute window, which announced the same sighting again.
+      await pass([]);
+      await pass([report('a')], after: const Duration(minutes: 30));
+      await pass([report('a')], after: const Duration(minutes: 30, seconds: 9));
+      expect(alerts, hasLength(1));
+    });
+
+    test('only new sightings count towards the number and the distance',
+        () async {
+      await pass([]);
+      await pass([report('near', 3)], after: const Duration(minutes: 30));
+      await pass([report('near', 3), report('b', 90), report('c', 40)],
+          after: const Duration(minutes: 60));
+      expect(alerts, [(1, 3), (2, 40)]);
+    });
+
+    test('every check looks back the full window', () async {
+      // The server dates a sighting by when the reporter opened the app, so
+      // one reported later can predate the previous check.
+      expect(await pass([]), reportWindowMinutes);
+      expect(await pass([], after: const Duration(minutes: 1)),
+          reportWindowMinutes);
+      // The alert says "current": never further back than three hours.
+      expect(reportWindowMinutes, lessThanOrEqualTo(180));
+    });
+
+    test('forgets sightings once they are outside the window', () async {
+      await pass([report('a')]);
+      await pass([], after: const Duration(minutes: reportWindowMinutes));
+      expect(decodeSeenReports(stored), contains('a'));
+      await pass([], after: const Duration(minutes: reportWindowMinutes + 1));
+      expect(decodeSeenReports(stored), isEmpty);
+    });
+
+    test('an unreadable record is treated as a first pass', () async {
+      for (final bad in ['', 'not json', '[]', '{"a":"b"}']) {
+        stored = bad;
+        alerts.clear();
+        await pass([report('a')]);
+        expect(alerts, isEmpty, reason: bad);
+        expect(decodeSeenReports(stored), contains('a'), reason: bad);
+      }
     });
   });
 

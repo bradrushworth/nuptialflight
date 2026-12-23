@@ -172,17 +172,24 @@ class ApiClient {
     }
   }
 
-  Future<List> recentFlights() => enabled
-      ? _rows(_url('/flights/recent'), nearby: false)
-      : Future.value([]);
+  Future<List> recentFlights() async => enabled
+      ? await _rows(_url('/flights/recent'), nearby: false) ?? []
+      : [];
 
   /// Flights reported within 500 km of ([lat], [lon]).
   ///
   /// The coordinates are rounded to two decimals (about a kilometre) before
   /// they go into the URL. The server buckets to 0.1 degree and answers in
   /// whole kilometres, so more precision would only expose a location.
-  Future<List> nearbyFlights(num lat, num lon, int minutes) => enabled
-      ? _rows(
+  ///
+  /// Empty when the lookup failed; see [tryNearbyFlights].
+  Future<List> nearbyFlights(num lat, num lon, int minutes) async =>
+      await tryNearbyFlights(lat, lon, minutes) ?? [];
+
+  /// [nearbyFlights], but null when there was no usable answer (offline, rate
+  /// limited, server error), which is not the same as "no flights".
+  Future<List?> tryNearbyFlights(num lat, num lon, int minutes) async => enabled
+      ? await _rows(
           _url('/flights/nearby', {
             'lat': lat.toStringAsFixed(2),
             'lon': lon.toStringAsFixed(2),
@@ -190,17 +197,18 @@ class ApiClient {
           }),
           nearby: true,
         )
-      : Future.value([]);
+      : null;
 
   static int normalizeMinutes(int value) =>
       value == 0 ? 30 : value.abs().clamp(1, 1440);
 
-  Future<List> _rows(Uri url, {required bool nearby}) async {
+  /// The valid rows at [url], or null when there was no usable answer.
+  Future<List?> _rows(Uri url, {required bool nearby}) async {
     final response = await _send('GET', url);
-    if (response == null) return [];
+    if (response == null) return null;
     try {
       final value = jsonDecode(response.body);
-      if (value is! List) return [];
+      if (value is! List) return null;
       // Row by row: the server returns documents as stored, and older clients
       // still write to the database directly. One odd document must cost one
       // marker, not every marker on every map.
@@ -215,7 +223,7 @@ class ApiClient {
             },
       ];
     } catch (_) {
-      return [];
+      return null;
     }
   }
 
@@ -493,17 +501,21 @@ class ReportApi {
     }
   }
 
-  Future<List> getRecentFlightsNearMe(Position? position, int minutes) async {
-    if (position == null) return [];
+  Future<List> getRecentFlightsNearMe(Position? position, int minutes) async =>
+      await tryRecentFlightsNearMe(position, minutes) ?? [];
+
+  /// [getRecentFlightsNearMe], but null when the lookup could not be made or
+  /// failed, so a caller that keeps track of what it has seen can try again.
+  Future<List?> tryRecentFlightsNearMe(Position? position, int minutes) async {
+    if (position == null) return null;
     try {
-      return await (await _client())?.nearbyFlights(
-            position.latitude,
-            position.longitude,
-            minutes,
-          ) ??
-          [];
+      return await (await _client())?.tryNearbyFlights(
+        position.latitude,
+        position.longitude,
+        minutes,
+      );
     } catch (_) {
-      return [];
+      return null;
     }
   }
 }

@@ -1,1 +1,2 @@
+Opraveno: na některé lety nahlášené ve vašem okolí aplikace neupozornila a na jiné upozornila dvakrát.
 Vylepšeno: aktualizace na pozadí jsou spolehlivější a je opraven vzácný pád aplikace.

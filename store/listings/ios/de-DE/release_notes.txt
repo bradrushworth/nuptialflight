@@ -1,1 +1,2 @@
+Behoben: Manche in Ihrer Nähe gemeldeten Flüge wurden nicht angekündigt, andere doppelt.
 Verbessert: Aktualisierungen im Hintergrund sind zuverlässiger, und ein seltener Absturz ist behoben.

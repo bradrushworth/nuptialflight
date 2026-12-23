@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:background_fetch/background_fetch.dart';
@@ -44,42 +45,82 @@ const notificationChannelIdPercentage = 'percentage';
 const notificationIdPercentage = 101;
 
 /// Whether a "flights reported near you" notification should be raised.
-/// [firstRun] is true when no previous check timestamp was stored, i.e. this
-/// is the first background pass after an install: that pass only seeds the
-/// sliding window, so a new user is never greeted by a push about reports
-/// that predate them.
+/// [firstRun] is true when this phone has no record of earlier checks, i.e.
+/// this is the first background pass after an install: that pass only records
+/// what is already there, so a new user is never greeted by a push about
+/// reports that predate them.
 bool shouldNotifyReports({required bool firstRun, required int numFlights}) =>
     numFlights > 0 && !firstRun;
 
-/// How far back to look when there is no usable previous check time.
-const defaultReportWindowMinutes = 30;
-
-/// The furthest back a report alert may ever look.
+/// How far back every nearby-report check looks, in minutes.
 ///
 /// The alert calls itself a *current* flight and asks the user to go outside
 /// and look, so it must only cover sightings that could still be happening.
 /// Three hours is generous for a nuptial flight and still honest.
-const maxReportWindowMinutes = 180;
-
-/// The lookback window for the nearby-report check, in minutes.
 ///
-/// This used to be simply "time since the last check", which is unbounded, and
-/// [lastCheck] is not trustworthy: Android Auto Backup restores the stored
-/// timestamp onto a fresh install, so it can predate the install by days. That
-/// produced a 2911-minute window on a brand-new device and an immediate push
-/// about sightings two days old. Clamping here makes the alert's honesty
-/// depend on the report's own age rather than on local bookkeeping.
-int reportWindowMinutes({required DateTime now, required DateTime? lastCheck}) {
-  if (lastCheck == null) return defaultReportWindowMinutes;
-  final elapsed = now.difference(lastCheck).inMinutes;
-  // A clock change, or prefs restored from another device, can leave a
-  // timestamp at or after `now`; that must not mean an empty window.
-  if (elapsed <= 0) return defaultReportWindowMinutes;
-  return elapsed > maxReportWindowMinutes ? maxReportWindowMinutes : elapsed;
+/// Every check looks back this far, not just to the previous check. The server
+/// dates a sighting by its weather reading, which is taken when the reporter
+/// opens the app and not when they report. A window that began at the previous
+/// check therefore missed any sighting reported a while after opening the app.
+/// [seenReportsKey] is what stops the same sighting being announced again.
+const reportWindowMinutes = 180;
+
+/// Home-widget store key for the sightings this phone already knows about: a
+/// JSON object of report key to the time first seen (ms since epoch).
+const seenReportsKey = 'seen_report_keys';
+
+/// Reads the [seenReportsKey] value. Null when nothing usable is stored, which
+/// means this phone has not completed a check yet.
+Map<String, int>? decodeSeenReports(String? stored) {
+  if (stored == null) return null;
+  try {
+    return Map<String, int>.from(jsonDecode(stored) as Map);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// One pass of the nearby-report alert: looks up recent sightings, calls
+/// [alert] for those this phone has not seen before, and records them.
+///
+/// A failed lookup ([lookUp] returns null) changes nothing, so the next pass
+/// still announces what this one could not fetch.
+Future<void> checkNearbyReports({
+  required Future<List?> Function(int minutes) lookUp,
+  required Future<String?> Function() load,
+  required Future<void> Function(String value) save,
+  required Future<void> Function(int numFlights, int closestKm) alert,
+  DateTime? now,
+}) async {
+  final rows = await lookUp(reportWindowMinutes);
+  if (rows == null) {
+    debugPrint('checkNearbyReports: lookup failed - trying again next time');
+    return;
+  }
+  final seen = decodeSeenReports(await load());
+  final fresh = [
+    for (final row in rows)
+      if (!(seen?.containsKey(row['key']) ?? false)) row,
+  ];
+  debugPrint('checkNearbyReports: ${rows.length} nearby, ${fresh.length} new');
+  if (shouldNotifyReports(firstRun: seen == null, numFlights: fresh.length)) {
+    await alert(fresh.length, closestReportDistanceKm(fresh));
+  }
+
+  // A sighting is at least as old as the time it was first seen, so once that
+  // is outside the window the server cannot return it again.
+  final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+  final oldestMs =
+      nowMs - const Duration(minutes: reportWindowMinutes).inMilliseconds;
+  await save(jsonEncode({
+    for (final entry in (seen ?? const <String, int>{}).entries)
+      if (entry.value >= oldestMs) entry.key: entry.value,
+    for (final row in fresh) row['key'] as String: nowMs,
+  }));
 }
 
 /// Distance in km to the closest of [flights], the rows returned by
-/// `getRecentFlightsNearMe` (each carries a whole-km `distance`). Zero when
+/// `tryRecentFlightsNearMe` (each carries a whole-km `distance`). Zero when
 /// nothing was reported.
 ///
 /// The alert reads "with the nearest N km away", so this must be the minimum.
@@ -184,7 +225,8 @@ Future<void> initializeService() async {
         requiresCharging: false,
         requiresStorageNotLow: false,
         requiresDeviceIdle: false,
-        requiredNetworkType: NetworkType.NONE
+        // Every step needs the network, so a wake-up without one is wasted.
+        requiredNetworkType: NetworkType.ANY
     ), _onBackgroundFetch, _onBackgroundFetchTimeout);
     print('[BackgroundFetch] configure success: $status');
 
@@ -296,17 +338,6 @@ void backgroundFetchHeadlessTask(HeadlessEvent task) async {
     await _ensureInitialized();
     await _updatePosition();
     await runBackgroundSteps([getReportedFlightsNearMe, getServicePercentage]);
-
-    if (taskId == 'flutter_background_fetch') {
-      BackgroundFetch.scheduleTask(TaskConfig(
-          taskId: "com.transistorsoft.customtask",
-          delay: 5000,
-          periodic: false,
-          forceAlarmManager: false,
-          stopOnTerminate: false,
-          enableHeadless: true,
-      ));
-    }
   } catch (e) {
     debugPrint('background fetch failed: $e');
   } finally {
@@ -314,74 +345,43 @@ void backgroundFetchHeadlessTask(HeadlessEvent task) async {
   }
 }
 
-Future<void> getReportedFlightsNearMe() async {
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      FlutterLocalNotificationsPlugin();
-
-  // Work out how far back to look for nearby reports, then persist this check
-  // time so the next run uses a sliding window. The window is clamped (see
-  // reportWindowMinutes) so a stale or restored timestamp can never turn this
-  // into a push about days-old sightings.
-  DateTime now = DateTime.now();
-  String? lastCheckStr;
-  try {
-    lastCheckStr = await HomeWidget.getWidgetData<String>('last_check_date');
-  } catch (e) {
-    debugPrint("Failed to get last_check_date: $e");
-  }
-
-  DateTime? lastCheck;
-  if (lastCheckStr != null) {
-    try {
-      lastCheck = DateTime.parse(lastCheckStr);
-    } catch (e) {
-      debugPrint("Failed to parse last_check_date '$lastCheckStr': $e");
-    }
-  }
-
-  // No stored check means this is the first run after install: seed the
-  // sliding window below, but stay silent. A brand-new user should not be
-  // greeted by a "flights reported near you" push before they have even
-  // opened the app.
-  final bool firstRun = lastCheckStr == null;
-
-  int minutes = reportWindowMinutes(now: now, lastCheck: lastCheck);
-
-  try {
-    await HomeWidget.saveWidgetData<String>('last_check_date', now.toIso8601String());
-  } catch (e) {
-    debugPrint("Failed to save last_check_date: $e");
-  }
-
-  int numFlights = 0;
-  int closestDistance = 0;
-  await ReportApi().getRecentFlightsNearMe(_lastKnownPosition, -minutes).then((values) {
-    numFlights = values.length;
-    closestDistance = closestReportDistanceKm(values);
-  });
-  debugPrint('getRecentFlightsNearMe: Reported local nuptial flights: $numFlights in $minutes mins');
-
-  if (numFlights > 0 && firstRun) {
-    debugPrint('getRecentFlightsNearMe: first run since install - '
-        'seeding the window, not notifying');
-  }
-  if (shouldNotifyReports(firstRun: firstRun, numFlights: numFlights)) {
-    final t = await backgroundL10n();
-    flutterLocalNotificationsPlugin.show(
-      id: notificationIdReport,
-      title: t.notifReportTitle,
-      body: t.notifReportBody(numFlights, minutes, closestDistance),
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          notificationChannelIdReport,
-          'Nuptial Flight Reports',
-          icon: 'ic_launcher_foreground',
-          ongoing: false,
-        ),
-      ),
+/// Alerts the user to flights other people reported nearby since the last
+/// successful check. See [checkNearbyReports].
+Future<void> getReportedFlightsNearMe() => checkNearbyReports(
+      lookUp: (minutes) =>
+          ReportApi().tryRecentFlightsNearMe(_lastKnownPosition, minutes),
+      load: () async {
+        try {
+          return await HomeWidget.getWidgetData<String>(seenReportsKey);
+        } catch (e) {
+          debugPrint('Failed to get $seenReportsKey: $e');
+          return null;
+        }
+      },
+      save: (value) async {
+        try {
+          await HomeWidget.saveWidgetData<String>(seenReportsKey, value);
+        } catch (e) {
+          debugPrint('Failed to save $seenReportsKey: $e');
+        }
+      },
+      alert: (numFlights, closestKm) async {
+        final t = await backgroundL10n();
+        await FlutterLocalNotificationsPlugin().show(
+          id: notificationIdReport,
+          title: t.notifReportTitle,
+          body: t.notifReportBody(numFlights, reportWindowMinutes, closestKm),
+          notificationDetails: const NotificationDetails(
+            android: AndroidNotificationDetails(
+              notificationChannelIdReport,
+              'Nuptial Flight Reports',
+              icon: 'ic_launcher_foreground',
+              ongoing: false,
+            ),
+          ),
+        );
+      },
     );
-  }
-}
 
 /// Recomputes today's nuptial-flight percentage at the cached location, pushes it
 /// to the home-screen widget, and — on Prime Ant Flight Index days (calibrated

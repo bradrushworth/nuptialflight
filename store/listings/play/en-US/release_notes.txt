@@ -1,1 +1,2 @@
+Fixed: some flights reported near you were never announced, and some were announced twice.
 Improved: background updates are more reliable, and a rare crash is fixed.
