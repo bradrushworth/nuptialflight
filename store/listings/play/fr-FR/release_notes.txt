@@ -1,1 +1,2 @@
+Corrigé : certains vols signalés près de chez vous n'étaient pas annoncés, et d'autres l'étaient deux fois.
 Amélioré : les mises à jour en arrière-plan sont plus fiables, et un plantage rare est corrigé.

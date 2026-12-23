@@ -1,1 +1,2 @@
+Düzeltildi: yakınınızda bildirilen bazı uçuşlar için bildirim gelmiyordu, bazıları içinse iki kez geliyordu.
 İyileştirildi: arka plan güncellemeleri daha güvenilir ve nadir görülen bir çökme giderildi.

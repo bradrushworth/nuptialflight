@@ -1,1 +1,2 @@
+Corrigido: alguns voos relatados perto de você não eram notificados, e outros eram notificados duas vezes.
 Melhorado: as atualizações em segundo plano estão mais confiáveis, e uma falha rara foi corrigida.

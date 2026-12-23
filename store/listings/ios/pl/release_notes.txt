@@ -1,1 +1,2 @@
+Naprawiono: o niektórych lotach zgłoszonych w pobliżu aplikacja nie powiadamiała, a o innych powiadamiała dwa razy.
 Ulepszono: aktualizacje w tle są bardziej niezawodne, a rzadka awaria aplikacji została naprawiona.

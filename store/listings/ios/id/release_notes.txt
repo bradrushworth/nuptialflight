@@ -1,1 +1,2 @@
+Diperbaiki: beberapa penerbangan yang dilaporkan di dekat Anda tidak diberitahukan, dan beberapa lainnya diberitahukan dua kali.
 Ditingkatkan: pembaruan di latar belakang lebih andal, dan crash yang jarang terjadi telah diperbaiki.

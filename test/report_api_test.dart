@@ -276,6 +276,30 @@ void main() {
     expect(await invalidRecent.recentFlights(), isEmpty);
   });
 
+  test('a failed nearby lookup is not the same as no flights', () async {
+    Future<List?> lookUp(Future<http.Response> Function() answer) =>
+        client(MockClient((_) => answer())).tryNearbyFlights(-35.3, 149.1, 180);
+
+    expect(await lookUp(() async => http.Response('[]', 200)), isEmpty);
+    for (final failure in <String, Future<http.Response> Function()>{
+      'offline': () async => throw http.ClientException('offline'),
+      'rate limited': () async => http.Response('[]', 429),
+      'server error': () async => http.Response('[]', 503),
+      'not a list': () async => http.Response('{}', 200),
+      'not JSON': () async => http.Response('<html>', 200),
+    }.entries) {
+      expect(await lookUp(failure.value), isNull, reason: failure.key);
+      // The map and the snackbar still get a plain empty list.
+      expect(
+        await client(
+          MockClient((_) => failure.value()),
+        ).nearbyFlights(-35.3, 149.1, 180),
+        isEmpty,
+        reason: failure.key,
+      );
+    }
+  });
+
   test('missing key and unsafe endpoint disable transport', () async {
     var calls = 0;
     final mock = MockClient((_) async {
@@ -312,6 +336,7 @@ void main() {
     await facade.init(); // Lazy configuration, no widget tree or network.
     expect(requests, isEmpty);
     expect(await facade.getRecentFlightsNearMe(null, 30), isEmpty);
+    expect(await facade.tryRecentFlightsNearMe(null, 30), isNull);
     expect(
       await facade.getRecentFlightsNearMe(syntheticPosition(-35.3, 149.1), -45),
       fixture['expected_nearby'],
