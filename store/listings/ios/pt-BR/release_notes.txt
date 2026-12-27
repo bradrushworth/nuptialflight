@@ -1,2 +1,4 @@
+Novo: o mapa pode ser ampliado mais um nível e mostra os nomes de cidades menores.
+Melhorado: os níveis "Promissor" e "Excelente" estão mais rigorosos e correspondem melhor aos voos relatados, por isso aparecerão com menos frequência.
 Corrigido: alguns voos relatados perto de você não eram notificados, e outros eram notificados duas vezes.
 Melhorado: as atualizações em segundo plano estão mais confiáveis, e uma falha rara foi corrigida.

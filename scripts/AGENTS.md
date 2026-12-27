@@ -18,9 +18,10 @@ ship, and they talk to the live database and paid APIs. Read before running.
 Environment only — never inline, never committed:
 
 Training and stats read as `notebook`, a read-only user (grant `ro` on
-`nuptialFlight`; password reset 2026-11-01). Its password lives in
-`/root/nuptialflight-notebook-arango-password.txt` on the host and in the
+`nuptialFlight`; password reset 2026-12-27). Its password lives only in the
 owner's `~/.nuptialflight/training.env`, which also holds the tunnel command.
+There is no copy on the host, so a new PC needs that file copied across or
+the password reset.
 Reach ArangoDB through an SSH tunnel to the container's internal 8529; the
 public 8530 listener is being retired with the legacy users:
 
@@ -91,11 +92,20 @@ and a sibling `hourly` block fitted the same way on hourly-scored rows (the
 22-feature order, hourly cutoffs on `temp`/`h_windSpeed`/`h_windGust`). The
 app reads them via `bandFor()` and `bandForHourly()` respectively.
 
+The quantiles use the shipped models' own scores. The **calibration does
+not**, for rows the models were trained on: a forest scores its own training
+rows far too well, which once made the bands promise about twice what they
+delivered. Those rows are scored by a forest of the same recipe fitted on
+other installs. `MODEL_TRAINED_BEFORE` marks where the training rows end. The
+script finishes by printing promised against actual rates on later rows; read
+that before shipping the table.
+
 ## After a retrain
 
 1. `export_leadup_models.py` → forests + parity fixtures
 2. copy the forests into `assets/`
-3. `flight_stats_pipeline.py` → `assets/flight_stats.json`
+3. set `MODEL_TRAINED_BEFORE` in `flight_stats_pipeline.py` to the new
+   training cutoff, then run it → `assets/flight_stats.json`
 4. re-pin band anchors in `test/flight_index_test.dart`
 5. restore `%TEMP%/ship_expected.json` + `ship_hour_expected.json` and run
    the parity tests — **they self-skip if the fixtures are missing**, so a

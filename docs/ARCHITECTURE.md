@@ -95,20 +95,21 @@ least obvious.** A raw score is an uncalibrated fraction of trees voting
 "flight". On its own it means nothing to a user. `flight_stats.json` turns it
 into two things people can act on:
 
-- a **percentile** against ~219k historical days at the same hemisphere and
+- a **percentile** against ~248k historical days at the same hemisphere and
   calendar month, and
-- a **calibrated probability** (offline isotonic fit) → the "1 in N" line.
+- a **calibrated probability** (offline isotonic fit, on scores for days the
+  scoring forest never saw) → the "1 in N" line.
 
 `bandFor()` then maps calibrated probability onto five bands as multiples of
 the all-days base rate:
 
-| Band | Rule | Roughly (2026-08 stats) |
+| Band | Rule | Roughly (2026-12 stats) |
 |---|---|---|
 | `noFly` | score ≤ 0.011 (hard weather cutoff) | cold / gale |
-| `quiet` | p < 1× base rate | ~53–79% of all days |
-| `watchful` ("Fair") | p ≥ 1× base | |
-| `promising` | p ≥ 2× base | ~1-in-11 or better |
-| `prime` | p ≥ 4× base | ~1-in-5 or better |
+| `quiet` | p < 1× base rate | ~60% of all days |
+| `watchful` ("Fair") | p ≥ 1× base | ~a third of days |
+| `promising` | p ≥ 2× base | ~1-in-11 or better; ~6% of days |
+| `prime` | p ≥ 4× base | ~1-in-5 or better; under 1% of days |
 
 **The quiet band is the majority of days by design.** That is the honest
 answer, and it caused a real regression: a chart that painted `quiet` the

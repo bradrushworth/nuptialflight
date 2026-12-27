@@ -5,10 +5,11 @@ import 'package:flutter/services.dart' show rootBundle;
 /// The Ant Flight Index: turns the daily model's raw score (an uncalibrated
 /// tree-vote fraction) into things a person can act on:
 ///
-///  * a PERCENTILE against ~219k historical days at the same hemisphere and
+///  * a PERCENTILE against ~248k historical days at the same hemisphere and
 ///    calendar month (rank order is what the forest is actually good at), and
 ///  * a calibrated probability that a day like this gets a flight REPORTED
-///    (isotonic regression fitted offline against the flights DB).
+///    (isotonic regression fitted offline against the flights DB, on scores
+///    for days the scoring forest was not trained on).
 ///
 /// Both come from `assets/flight_stats.json`, regenerated alongside model
 /// retrains by the stats pipeline (see docs/model_training_findings.md).
@@ -161,7 +162,7 @@ class FlightIndex {
 ///   prime      p >= 4x base rate   (~1-in-5 or better - genuinely rare)
 ///
 /// [noFly] still comes from the model's hard weather cutoffs. On the
-/// 2026-08 stats these thresholds sit near raw scores 0.48 / 0.52 / 0.70,
+/// 2026-12 stats these thresholds sit near raw scores 0.46 / 0.62 / 0.78,
 /// but the mapping is computed from the shipped calibration table so it
 /// tracks every retrain automatically.
 enum FlightBand { noFly, quiet, watchful, promising, prime }

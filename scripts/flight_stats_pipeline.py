@@ -2,7 +2,11 @@
 and an isotonic score->probability calibration table, from the live flights
 DB scored with the SHIPPED daily model (assets/final_model.json), replicating
 lib/controller/nuptials.dart nuptialDailyPercentageModel exactly (including
-hard cutoffs and clamping) so distributions match what users see."""
+hard cutoffs and clamping) so distributions match what users see.
+
+The calibration table is fitted on scores for rows the scoring forest never
+saw (see unseen_scores). Fitting it on the training rows makes the odds look
+about twice as good as they are; docs/model_training_findings.md Part 8."""
 import json, math, sys
 from datetime import datetime, timezone
 
@@ -12,6 +16,15 @@ from arango import ArangoClient
 
 import os
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The shipped forests were fitted on rows before this date.
+# UPDATE IT WITH EVERY RETRAIN, or the calibration below is fitted on rows the
+# forest has memorised.
+MODEL_TRAINED_BEFORE = '2026-08-30'
+CAL_FOLDS = 5
+# The highest scores are too few to give a rate each (a handful of lucky rows
+# would read as "certain"), so at least this many share the top value.
+MIN_TOP_ROWS = 300
 
 # --- 1. fetch (same projection as the training notebook) ---
 # Credentials come from the environment only (see AGENTS.md security notes;
@@ -94,35 +107,78 @@ for h, key in [(1.0, 'n'), (0.0, 's')]:
             quantiles[key][str(m)] = allq
 
 # --- 5. isotonic calibration score -> P(flight) ---
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.isotonic import IsotonicRegression
-from sklearn.model_selection import KFold
-iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds='clip')
-iso.fit(df['score'], df['target'])
+
+TRAINED_BEFORE = int(pd.Timestamp(MODEL_TRAINED_BEFORE, tz='UTC').timestamp())
 grid = np.round(np.arange(0.01, 0.9901, 0.01), 2)
-probs = iso.predict(grid)
-# enforce monotone non-decreasing and round
-probs = np.maximum.accumulate(probs)
+
+
+def unseen_scores(frame, feats):
+    """A score for every row from a forest that never saw that row's install.
+
+    Rows after the training cutoff already have one: the shipped forest's own.
+    Earlier rows are scored by a forest of the same recipe fitted on the other
+    installs. `frame` needs 'score' (shipped, after cutoffs) and 'blocked'.
+    """
+    out = frame['score'].to_numpy(float).copy()
+    old = (frame['dt'] < TRAINED_BEFORE).to_numpy()
+    fold_of = {g: i % CAL_FOLDS for i, g in enumerate(
+        np.random.RandomState(42).permutation(
+            np.sort(frame.loc[old, 'group'].unique())))}
+    fold = frame['group'].map(fold_of).fillna(-1).to_numpy(int)
+    train = tle.dedup(frame[old])
+    train_fold = train['group'].map(fold_of).to_numpy(int)
+    for k in range(CAL_FOLDS):
+        fit = train[train_fold != k]
+        forest = RandomForestClassifier(**tle.RF).fit(
+            fit[feats].astype(float).to_numpy(), fit['target'])
+        rows = old & (fold == k)
+        raw = forest.predict_proba(
+            frame.loc[rows, feats].astype(float).to_numpy())[:, 1]
+        out[rows] = np.clip(raw, 0.01, 0.99)
+    return np.where(frame['blocked'], 0.01, out)
+
+
+def fit_calibration(score, target):
+    """P(flight) at each grid score, monotone, with a pooled top end."""
+    top = np.sort(score)[-min(MIN_TOP_ROWS, len(score))]
+    iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds='clip')
+    iso.fit(np.minimum(score, top), target)
+    return np.maximum.accumulate(iso.predict(grid))
+
+
+def report(name, frame, table, base):
+    """Where the bands open, and how a table fitted only on rows before the
+    training cutoff does on the rows after it."""
+    for mult in (1, 2, 4):
+        hit = next((float(x) for x, p in zip(grid, table) if p >= mult * base), None)
+        print(f'  {name} {mult}x base ({mult * base:.4f}) reached at score {hit}')
+    old = (frame['dt'] < TRAINED_BEFORE).to_numpy()
+    y = frame['target'].to_numpy(float)
+    if y[~old].sum() < 200:
+        print(f'  {name}: too few later flights to check the table yet')
+        return
+    s = frame['unseen'].to_numpy()
+    past = fit_calibration(s[old], y[old])
+    b = y[old].mean()
+    p, s, y = np.interp(s[~old], grid, past), s[~old], y[~old]
+    print(f'  {name} check on {len(y)} later rows: Brier '
+          f'{((p - y) ** 2).mean():.5f} (same odds every day {y.var():.5f})')
+    band = np.select([s <= 0.011, p < b, p < 2 * b, p < 4 * b], [0, 1, 2, 3], 4)
+    for i, label in enumerate(['no-fly', 'quiet', 'fair', 'promising', 'prime']):
+        m = band == i
+        if m.any():
+            print(f'    {label:9s} {m.mean() * 100:5.1f}% of rows, {int(y[m].sum()):4d} flights:'
+                  f' promised {p[m].mean():.3f}, happened {y[m].mean():.3f}'
+                  f' ({y[m].mean() / y.mean():.2f}x average)')
+
+
+df['blocked'] = (temp < 5) | (wind > 15) | (gust > 20)
+df['unseen'] = unseen_scores(df, tle.DAILY_BASE + tle.LEADUP_FEATS)
+probs = fit_calibration(df['unseen'].to_numpy(), df['target'])
 cal = {'scores': [float(s) for s in grid], 'probs': [round(float(p), 5) for p in probs]}
-
-# quick quality report: cross-validated Brier vs raw
-from sklearn.metrics import brier_score_loss
-kf = KFold(5, shuffle=True, random_state=42)
-briers = []
-s = df['score'].to_numpy(); y = df['target'].to_numpy()
-for tr, te in kf.split(s):
-    m2 = IsotonicRegression(y_min=0, y_max=1, out_of_bounds='clip').fit(s[tr], y[tr])
-    briers.append(brier_score_loss(y[te], m2.predict(s[te])))
-print('cv brier (calibrated):', round(float(np.mean(briers)), 5),
-      '| raw-score brier:', round(float(brier_score_loss(y, s)), 5), flush=True)
-
-# --- 6. context for band design ---
-overall = df['score']
-for pct in [50, 70, 85, 90, 95, 97, 99]:
-    v = float(np.quantile(overall, pct / 100))
-    print(f'p{pct}: score={v:.3f} calibratedP={float(iso.predict([v])[0]):.4f}')
-print('old thresholds: score .50 -> percentile',
-      round(float((overall < 0.50).mean()) * 100, 1),
-      ', score .60 -> percentile', round(float((overall < 0.60).mean()) * 100, 1))
+report('daily', df, probs, float(df['target'].mean()))
 
 # --- 7. HOURLY block (bead nf-k0o) -----------------------------------------
 # bandFor() is applied to hourly scores too, but until now flight_stats.json
@@ -170,25 +226,13 @@ for h, key in [(1.0, 'n'), (0.0, 's')]:
         if hourly_quantiles[key][str(m)] is None:
             hourly_quantiles[key][str(m)] = allq
 
-iso_h = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds='clip')
-iso_h.fit(dh['score'], dh['target'])
-probs_h = np.maximum.accumulate(iso_h.predict(grid))
+dh['blocked'] = (h_temp < 5) | (h_wind > 15) | (h_gust > 20)
+dh['unseen'] = unseen_scores(dh, HOURLY_SHIPPED + tle.LEADUP_FEATS)
+probs_h = fit_calibration(dh['unseen'].to_numpy(), dh['target'])
 cal_h = {'scores': [float(x) for x in grid],
          'probs': [round(float(p), 5) for p in probs_h]}
-
-briers_h = []
-sh = dh['score'].to_numpy(); yh = dh['target'].to_numpy()
-for tr, te in KFold(5, shuffle=True, random_state=42).split(sh):
-    m2 = IsotonicRegression(y_min=0, y_max=1, out_of_bounds='clip').fit(sh[tr], yh[tr])
-    briers_h.append(brier_score_loss(yh[te], m2.predict(sh[te])))
 h_base = float(dh['target'].mean())
-print('hourly cv brier (calibrated):', round(float(np.mean(briers_h)), 5),
-      '| raw-score brier:', round(float(brier_score_loss(yh, sh)), 5), flush=True)
-print('hourly base_rate:', round(h_base, 5), flush=True)
-for mult in (1, 2, 4):
-    tgt = mult * h_base
-    hit = next((float(x) for x, p in zip(grid, probs_h) if p >= tgt), None)
-    print(f'  hourly {mult}x base ({tgt:.5f}) reached at score {hit}')
+report('hourly', dh, probs_h, h_base)
 
 out = {
     'generated': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
