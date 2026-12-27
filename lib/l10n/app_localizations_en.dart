@@ -288,6 +288,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'The rating compares this day with an average day in your area.';
+
+  @override
   String honestyScore(String score) {
     return 'Raw model score: $score (the share of the forest voting \"flight\" - not a probability).';
   }

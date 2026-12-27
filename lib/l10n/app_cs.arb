@@ -82,6 +82,7 @@
   "condDewPoint": "Rosný bod {value}",
   "honestyBand": "Index letů mravenců: {band} - lepší než {percentile}% dní na vaší šířce v tomto měsíci.",
   "honestyOdds": "Zhruba v 1 z {n} takových dní uživatelé nahlásí let.",
+  "honestyLocal": "Hodnocení porovnává tento den s průměrným dnem ve vašem okolí.",
   "honestyScore": "Hrubé skóre modelu: {score} (podíl lesa hlasujícího pro \"let\" - není to pravděpodobnost).",
   "sizeSeasonTitle": "Která velikost má sezónu?",
   "sizeSeasonExplainer": "Různé velikosti královen vrcholí v různých měsících. Vzhledem k celkové důvěře pro tento den:",

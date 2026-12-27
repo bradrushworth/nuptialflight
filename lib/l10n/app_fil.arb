@@ -82,6 +82,7 @@
   "condDewPoint": "Dew point {value}",
   "honestyBand": "Ant Flight Index: {band} - mas maganda kaysa {percentile}% ng mga araw sa inyong latitude ngayong buwan.",
   "honestyOdds": "Humigit-kumulang 1 sa {n} araw na ganito ang may naiulat na lipad.",
+  "honestyLocal": "Inihahambing ng rating ang araw na ito sa karaniwang araw sa inyong lugar.",
   "honestyScore": "Raw na score ng model: {score} (bahagi ng forest na bumoto ng \"lipad\" - hindi ito probabilidad).",
   "sizeSeasonTitle": "Aling laki ang nasa season?",
   "sizeSeasonExplainer": "Iba-ibang buwan ang rurok ng iba't ibang laki ng reyna. Kaugnay ng kabuuang kumpiyansa sa araw na iyon:",

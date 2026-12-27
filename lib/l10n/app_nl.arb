@@ -82,6 +82,7 @@
   "condDewPoint": "Dauwpunt {value}",
   "honestyBand": "Mierenvlucht-index: {band} - beter dan {percentile}% van de dagen op jouw breedtegraad deze maand.",
   "honestyOdds": "Ongeveer 1 op {n} dagen zoals deze krijgt een gemelde vlucht.",
+  "honestyLocal": "Het niveau vergelijkt deze dag met een gemiddelde dag in jouw omgeving.",
   "honestyScore": "Ruwe modelscore: {score} (aandeel van het bos dat \"vlucht\" stemt - geen kans).",
   "sizeSeasonTitle": "Welke maat is in het seizoen?",
   "sizeSeasonExplainer": "Verschillende koninginnenmaten pieken in verschillende maanden. Ten opzichte van het totaalvertrouwen van die dag:",

@@ -385,7 +385,7 @@ Future<void> getReportedFlightsNearMe() => checkNearbyReports(
 
 /// Recomputes today's nuptial-flight percentage at the cached location, pushes it
 /// to the home-screen widget, and — on Prime Ant Flight Index days (calibrated
-/// odds at least 4x the base rate) — raises the "Prime conditions" notification. Runs from the background
+/// odds at least 2x the local average) — raises the "Prime conditions" notification. Runs from the background
 /// fetch (and from the headless task) to keep the widget/notification fresh.
 Future<void> getServicePercentage() async {
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -444,7 +444,7 @@ Future<void> getServicePercentage() async {
     score = computeDailyScores(weather.lat!, weather.lon!, daily, 1,
         leadUpDaily: weather.leadUpDaily ?? const <Daily>[]).first;
     percentage = (score * 100.0).toInt();
-    band = bandFor(score);
+    band = bandFor(score, weather.lat, weather.lon);
     final t = await backgroundL10n();
     debugPrint('getServicePercentage: Percentage for nuptial flights: $percentage');
     updateAppWidget(
@@ -462,7 +462,7 @@ Future<void> getServicePercentage() async {
       debugPrint('getServicePercentage: failed to save last_onecall_check: $e');
     }
 
-    // Notify only on Prime days: calibrated odds at least 4x the base rate,
+    // Notify only on Prime days: calibrated odds at least 2x the local average,
     // per the Ant Flight Index bands (lib/controller/flight_index.dart).
     if (band == FlightBand.prime) {
       final int n = FlightIndex().oneInN(score);

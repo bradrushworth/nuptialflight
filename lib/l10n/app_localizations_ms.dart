@@ -291,6 +291,10 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Penarafan ini membandingkan hari tersebut dengan hari biasa di kawasan anda.';
+
+  @override
   String honestyScore(String score) {
     return 'Skor mentah model: $score (bahagian hutan yang mengundi \"terbang\" - bukan kebarangkalian).';
   }

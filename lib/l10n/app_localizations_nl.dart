@@ -291,6 +291,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Het niveau vergelijkt deze dag met een gemiddelde dag in jouw omgeving.';
+
+  @override
   String honestyScore(String score) {
     return 'Ruwe modelscore: $score (aandeel van het bos dat \"vlucht\" stemt - geen kans).';
   }

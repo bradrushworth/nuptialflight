@@ -1,4 +1,4 @@
 Baharu: peta boleh dizum satu tahap lebih dekat dan memaparkan nama pekan yang lebih kecil.
-Ditambah baik: penarafan "Menjanjikan" dan "Terbaik" kini lebih ketat dan lebih sepadan dengan penerbangan yang dilaporkan, jadi ia akan lebih jarang muncul.
+Ditambah baik: penarafan kini membandingkan setiap hari dengan purata di kawasan anda, dan "Menjanjikan" serta "Terbaik" lebih sepadan dengan laporan penerbangan.
 Dibaiki: sesetengah penerbangan yang dilaporkan berdekatan anda tidak dimaklumkan, dan sesetengah yang lain dimaklumkan dua kali.
 Ditambah baik: kemas kini di latar belakang lebih boleh dipercayai, dan ranap yang jarang berlaku telah dibaiki.

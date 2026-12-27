@@ -290,6 +290,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Die Stufe vergleicht diesen Tag mit einem durchschnittlichen Tag in Ihrer Gegend.';
+
+  @override
   String honestyScore(String score) {
     return 'Roher Modellwert: $score (Anteil des Waldes, der für \"Flug\" stimmt - keine Wahrscheinlichkeit).';
   }

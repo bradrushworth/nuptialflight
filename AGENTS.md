@@ -191,11 +191,14 @@ contract with `lib/controller/leadup_features.dart` AND
   band, and calibrated "1 in N days like this see a reported flight" odds
   (isotonic fit on scores for days the forest never saw; Part 8 of
   `docs/model_training_findings.md`). Since the 2026-08-30 recalibration the
-  bands are anchored to CALIBRATED ODDS as multiples of the all-days base
-  rate, NOT to seasonal percentile: quiet < 1x base, Fair >= 1x, Promising
-  >= 2x, Prime >= 4x. Consequence to design around: **quiet is the majority
-  band** (~60% of days). Any UI that collapses on a quiet day is broken
-  - test with one.
+  bands are anchored to CALIBRATED ODDS, NOT to seasonal percentile. Since
+  2.29.10 they are multiples of the LOCAL average (`localAverage(lat, lon)`,
+  a smoothed grid in the stats asset), because report rates differ almost
+  threefold between regions: quiet < 1x, Fair >= 1x, Promising >= 1.75x,
+  Prime >= 2x (Part 9). The "1 in N" odds stay absolute, so the same odds can
+  be Prime in Sydney and Quiet in Manila. Consequence to design around:
+  **quiet is the majority band** (over half of days). Any UI that collapses
+  on a quiet day is broken - test with one.
   Regenerate the stats asset with `python scripts/flight_stats_pipeline.py`
   after every model retrain — it scores the live flights DB with the SHIPPED
   model JSON, so it must run after the new model assets are in place, and

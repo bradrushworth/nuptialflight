@@ -592,3 +592,79 @@ flights):
 
 The AUC difference spans zero for both, over installs: [-0.013, +0.014] daily
 and [-0.004, +0.028] hourly.
+
+## Part 9 — regional models, and rating against the local average (2026-12-27)
+
+### Separate regional models do not help
+
+Same recipe, three seeds, deduped, five continents and then four climate zones.
+AUC on rows from 2026-08-30 on, worldwide model against a model trained on that
+region only:
+
+| | daily | hourly |
+|---|---|---|
+| Australia + NZ | 0.621 / 0.615 | 0.673 / 0.679 |
+| Europe | 0.546 / 0.526 | 0.587 / 0.560 |
+| North America | 0.526 / 0.540 | 0.629 / 0.637 |
+| Asia | 0.552 / 0.577 | 0.575 / 0.577 |
+| Latin America | 0.633 / 0.624 | 0.672 / 0.643 |
+
+Europe is measurably worse alone; every other difference is within noise.
+Latitude and longitude are already features, so the worldwide forest learns
+local behaviour and keeps everyone's data. Climate zones and extra weight on a
+region's own rows gave nothing that held on the newer rows.
+
+### The bands did need a local anchor
+
+Report rates differ: 9.1% of rows in Asia, 3.2% in Australia + NZ. Against one
+worldwide base rate, 37% of Asian rows since 2026-08-30 were Promising or
+better and 0.1% of Australian ones, and no Prime row appeared outside Asia and
+Latin America.
+
+The anchor is now `local_average`: the mean calibrated probability around a
+place, over one value per place and day and then over the twelve months (people
+open the app most in flight season, so an average of raw records is an average
+of good days). Gaussian smoothing over 750 km, on a 10° grid. Widths of 500 and
+1000 km gave similar shares, except in Asia, where few places hold most rows.
+
+### The bars had to change with it
+
+Inside one region the odds spread far less than worldwide. Days a year at each
+rating, on rows no scoring forest had seen (before 2026-08-30, months weighted
+equally), and how often flights were reported against that region's average:
+
+| | old bars: 2x / 4x | Promising 1.75x | Prime 2x |
+|---|---|---|---|
+| Australia + NZ | 4 days / 0 | 10 days, 1.6x | 4 days, 3.3x |
+| Europe | 17 / 0 | 15 days, 1.8x | 17 days, 2.4x |
+| North America | 13 / 0 | 18 days, 2.0x | 13 days, 1.8x |
+| Asia | 1 / 0 | 17 days, 2.2x | 1 day |
+| Latin America | 38 / 0 | 22 days, 2.4x | 38 days, 2.1x |
+
+A 1.5x bar for Promising was tried and rejected: it gave 120 days a year in
+Asia, and such days ran only about 1.5x the average in the newer rows.
+
+### Check on later rows
+
+Tables fitted on rows before 2026-08-30, judged on the 25,736 after it. Share
+of rows, flights, and rate against that region's own average:
+
+| daily | Promising | Prime |
+|---|---|---|
+| everywhere | 7.1%, 105 flights, 1.6x | 3.8%, 111 flights, 3.1x |
+| Australia + NZ | 5.6%, 23, 2.2x | 1.9%, 10, 2.9x |
+| Europe | 8.8%, 25, 1.2x | 2.4%, 16, 2.8x |
+| North America | 9.2%, 25, 2.1x | 3.1%, 7, 1.8x |
+| Asia | 4.1%, 8, 1.8x | 3.0%, 5, 1.5x |
+| Latin America | 5.0%, 16, 1.5x | 11.1%, 60, 2.5x |
+
+### Limits
+
+- Several regional cells rest on under 20 flights, and the later rows cover
+  only the quiet season in Europe and North America.
+- Hours are still capped at their day's band, so the hourly chart shows far
+  fewer Promising hours than the hourly model alone would. In Australia that is
+  about 2% of hours instead of 8%, and the uncapped ones ran 2.5x the average.
+  The cap stays because the hourly model cannot see rain or cloud.
+- "1 in N" and the band can now look at odds with each other across places. The
+  odds are the absolute answer, the band the local one.

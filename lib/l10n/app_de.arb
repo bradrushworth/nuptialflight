@@ -82,6 +82,7 @@
   "condDewPoint": "Taupunkt {value}",
   "honestyBand": "Ameisenflug-Index: {band} - besser als {percentile}% der Tage auf Ihrem Breitengrad in diesem Monat.",
   "honestyOdds": "Etwa an 1 von {n} Tagen wie diesem wird ein Flug gemeldet.",
+  "honestyLocal": "Die Stufe vergleicht diesen Tag mit einem durchschnittlichen Tag in Ihrer Gegend.",
   "honestyScore": "Roher Modellwert: {score} (Anteil des Waldes, der für \"Flug\" stimmt - keine Wahrscheinlichkeit).",
   "sizeSeasonTitle": "Welche Größe hat Saison?",
   "sizeSeasonExplainer": "Verschiedene Königinnengrößen haben ihren Höhepunkt in verschiedenen Monaten. Relativ zur Gesamteinschätzung dieses Tages:",

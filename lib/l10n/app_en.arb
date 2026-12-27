@@ -96,6 +96,7 @@
   "@honestyBand": {"placeholders": {"band": {"type": "String"}, "percentile": {"type": "int"}}},
   "honestyOdds": "About 1 in {n} days like this get a flight reported by users.",
   "@honestyOdds": {"placeholders": {"n": {"type": "int"}}},
+  "honestyLocal": "The rating compares this day with an average day in your area.",
   "honestyScore": "Raw model score: {score} (the share of the forest voting \"flight\" - not a probability).",
   "@honestyScore": {"placeholders": {"score": {"type": "String"}}},
   "sizeSeasonTitle": "Which size is in season?",

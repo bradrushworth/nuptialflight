@@ -290,6 +290,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Le niveau compare ce jour à un jour moyen dans votre région.';
+
+  @override
   String honestyScore(String score) {
     return 'Score brut du modèle : $score (part de la forêt votant « vol » - pas une probabilité).';
   }

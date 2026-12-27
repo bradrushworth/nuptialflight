@@ -55,14 +55,53 @@ class FlightIndex {
   bool get hasHourlyStats => _hourlyStats != null;
 
   /// The all-days positive rate from the stats build (P(reported flight) on
-  /// a random historical day) — the anchor the band ladder is measured
-  /// against.
+  /// a random historical day, worldwide). The band ladder is measured against
+  /// [localAverage]; this is its fallback when there is no location.
   double get baseRate => (_stats!['base_rate'] as num).toDouble();
 
   /// The per-hour equivalent of [baseRate]: P(reported flight) on a random
   /// historical hour. Falls back to [baseRate] when no hourly block exists.
   double get hourlyBaseRate =>
       ((_hourlyStats?['base_rate'] ?? _stats!['base_rate']) as num).toDouble();
+
+  /// The average calibrated probability over a whole year of days around
+  /// ([lat], [lon]): what an ordinary day there scores, and the anchor the
+  /// band ladder is measured against.
+  ///
+  /// Report rates differ almost threefold between regions, so one worldwide
+  /// anchor left Australia with almost no Promising days while more than a
+  /// third of days in Asia were. See docs/model_training_findings.md Part 9.
+  ///
+  /// Falls back to [baseRate] without a location, or on a stats asset built
+  /// before 2026-12-27.
+  double localAverage(num? lat, num? lon) =>
+      _localAverageIn(_stats!, lat, lon) ?? baseRate;
+
+  /// [localAverage] for the HOURLY model's probabilities.
+  double localAverageHourly(num? lat, num? lon) =>
+      _localAverageIn(_hourlyStats ?? _stats!, lat, lon) ?? hourlyBaseRate;
+
+  /// Bilinear lookup in the `local_average` grid, so a rating never jumps at
+  /// a border. The grid's first and last columns are the same meridian.
+  double? _localAverageIn(Map<String, dynamic> stats, num? lat, num? lon) {
+    final Map<String, dynamic>? grid =
+        stats['local_average'] as Map<String, dynamic>?;
+    if (grid == null || lat == null || lon == null) return null;
+    final List<dynamic> rows = grid['values'] as List<dynamic>;
+    final num step = grid['step'] as num;
+    final double y = ((lat - (grid['lat0'] as num)) / step)
+        .clamp(0.0, rows.length - 1.0)
+        .toDouble();
+    final double x = ((lon - (grid['lon0'] as num)) / step)
+        .clamp(0.0, (rows.first as List<dynamic>).length - 1.0)
+        .toDouble();
+    double at(int r, int c) =>
+        ((rows[r] as List<dynamic>)[c] as num).toDouble();
+    final int r0 = y.floor(), r1 = y.ceil(), c0 = x.floor(), c1 = x.ceil();
+    final double v = y - r0, u = x - c0;
+    return (at(r0, c0) * (1 - u) + at(r0, c1) * u) * (1 - v) +
+        (at(r1, c0) * (1 - u) + at(r1, c1) * u) * v;
+  }
 
   /// Percentile (0..100) of [score] among historical days in the same
   /// hemisphere and [month] (1..12). Linear interpolation between the stored
@@ -147,52 +186,65 @@ class FlightIndex {
 }
 
 /// The five bands of the Ant Flight Index, anchored to CALIBRATED odds
-/// (multiples of the all-days base rate) rather than seasonal rank.
+/// (multiples of the LOCAL average, [FlightIndex.localAverage]) rather than
+/// seasonal rank.
 ///
 /// Rationale (2026-08 recalibration): the previous percentile-only bands put
 /// the 40th-70th percentile in "watchful" — but per the calibration table
 /// those days run ~1-in-41 to ~1-in-19 odds, i.e. mostly BELOW the ~1-in-21
 /// base rate. Calling a below-average day "worth watching" (with an amber
 /// pill and green-leaning chart) overpromised. Now a day only escapes
-/// [quiet] when its calibrated probability beats the base rate, and:
+/// [quiet] when its calibrated probability beats the local average, and:
 ///
-///   quiet      p <  1x base rate   (at or below an average day)
-///   watchful   p >= 1x base rate   ("Fair" - modestly better than average)
-///   promising  p >= 2x base rate   (~1-in-11 or better on 2026-08 stats)
-///   prime      p >= 4x base rate   (~1-in-5 or better - genuinely rare)
+///   quiet      p <  1x local average     (at or below an average day)
+///   watchful   p >= 1x                   ("Fair" - modestly better)
+///   promising  p >= [promisingMultiple]  (about 1 day in 20)
+///   prime      p >= [primeMultiple]      (about 1 day in 25 - rare)
 ///
-/// [noFly] still comes from the model's hard weather cutoffs. On the
-/// 2026-12 stats these thresholds sit near raw scores 0.46 / 0.62 / 0.78,
-/// but the mapping is computed from the shipped calibration table so it
-/// tracks every retrain automatically.
+/// Until 2.29.10 the anchor was the worldwide base rate and the bars were 2x
+/// and 4x. Within one region the model's odds spread far less than they do
+/// worldwide, so 4x is never reached against a local average and 2x is about
+/// four days a year in Australia. The bars below were chosen on days the
+/// forest had not seen: at 1.75x or better, flights really were reported at
+/// about twice the local rate (docs/model_training_findings.md Part 9).
+///
+/// [noFly] still comes from the model's hard weather cutoffs. The mapping is
+/// computed from the shipped tables, so it tracks every retrain. The bars are
+/// mirrored as BARS in scripts/flight_stats_pipeline.py, which reports on them.
 enum FlightBand { noFly, quiet, watchful, promising, prime }
 
-FlightBand bandFor(double score) {
+const double promisingMultiple = 1.75;
+const double primeMultiple = 2;
+
+/// The band for a DAILY [score] at ([lat], [lon]). The location is required
+/// (though it may be null, which means the worldwide average) so that no
+/// surface can quietly rate a day against the wrong place.
+FlightBand bandFor(double score, num? lat, num? lon) {
   // The runtime scoring floors impossible weather (cold/gale) to 0.01.
   if (score <= 0.011) return FlightBand.noFly;
   final FlightIndex fi = FlightIndex();
-  return _bandFrom(fi.calibratedProbability(score), fi.baseRate);
+  return _bandFrom(fi.calibratedProbability(score), fi.localAverage(lat, lon));
 }
 
 /// [bandFor] for a score from the HOURLY model.
 ///
 /// The two models score different distributions, so an hourly score must be
-/// interpreted against the hourly calibration and the hourly base rate. Using
+/// interpreted against the hourly calibration and the hourly average. Using
 /// [bandFor] here — which is what the app did before 2026-09-05 — bands an
 /// hourly score against daily-fitted thresholds and is simply wrong, though
 /// it degrades to exactly that when the shipped stats asset predates the
 /// hourly fit (see [FlightIndex.hasHourlyStats]).
-FlightBand bandForHourly(double score) {
+FlightBand bandForHourly(double score, num? lat, num? lon) {
   if (score <= 0.011) return FlightBand.noFly;
   final FlightIndex fi = FlightIndex();
   return _bandFrom(
-      fi.calibratedProbabilityHourly(score), fi.hourlyBaseRate);
+      fi.calibratedProbabilityHourly(score), fi.localAverageHourly(lat, lon));
 }
 
-FlightBand _bandFrom(double p, double base) {
-  if (p < base) return FlightBand.quiet;
-  if (p < 2 * base) return FlightBand.watchful;
-  if (p < 4 * base) return FlightBand.promising;
+FlightBand _bandFrom(double p, double average) {
+  if (p < average) return FlightBand.quiet;
+  if (p < promisingMultiple * average) return FlightBand.watchful;
+  if (p < primeMultiple * average) return FlightBand.promising;
   return FlightBand.prime;
 }
 

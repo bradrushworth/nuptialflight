@@ -289,6 +289,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Ocena porównuje ten dzień z przeciętnym dniem w Twojej okolicy.';
+
+  @override
   String honestyScore(String score) {
     return 'Surowy wynik modelu: $score (odsetek lasu głosującego za \"lotem\" - to nie prawdopodobieństwo).';
   }

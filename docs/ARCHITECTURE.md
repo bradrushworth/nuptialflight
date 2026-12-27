@@ -101,15 +101,21 @@ into two things people can act on:
   scoring forest never saw) → the "1 in N" line.
 
 `bandFor()` then maps calibrated probability onto five bands as multiples of
-the all-days base rate:
+the **local average**, `localAverage(lat, lon)`: the mean probability over a
+year of days around that place, read from a smoothed 10° grid in the asset.
 
 | Band | Rule | Roughly (2026-12 stats) |
 |---|---|---|
 | `noFly` | score ≤ 0.011 (hard weather cutoff) | cold / gale |
-| `quiet` | p < 1× base rate | ~60% of all days |
-| `watchful` ("Fair") | p ≥ 1× base | ~a third of days |
-| `promising` | p ≥ 2× base | ~1-in-11 or better; ~6% of days |
-| `prime` | p ≥ 4× base | ~1-in-5 or better; under 1% of days |
+| `quiet` | p < 1× local average | over half of days |
+| `watchful` ("Fair") | p ≥ 1× | ~a third of days |
+| `promising` | p ≥ 1.75× | ~7% of days |
+| `prime` | p ≥ 2× | ~4% of days; fewer in Australia and Asia |
+
+The "1 in N" line is **not** local: it is the absolute odds. An average day is
+about 1 in 28 in Sydney and 1 in 9 in Manila, so the same odds earn different
+bands in the two places. That is intended (`model_training_findings.md`
+Part 9), and the "Why this forecast?" sheet says so (`honestyLocal`).
 
 **The quiet band is the majority of days by design.** That is the honest
 answer, and it caused a real regression: a chart that painted `quiet` the

@@ -82,6 +82,7 @@
   "condDewPoint": "Punkt rosy {value}",
   "honestyBand": "Indeks Lotów Mrówek: {band} - lepiej niż w {percentile}% dni na tej szerokości w tym miesiącu.",
   "honestyOdds": "Mniej więcej w 1 na {n} takich dni użytkownicy zgłaszają lot.",
+  "honestyLocal": "Ocena porównuje ten dzień z przeciętnym dniem w Twojej okolicy.",
   "honestyScore": "Surowy wynik modelu: {score} (odsetek lasu głosującego za \"lotem\" - to nie prawdopodobieństwo).",
   "sizeSeasonTitle": "Który rozmiar ma sezon?",
   "sizeSeasonExplainer": "Różne rozmiary królowych szczytują w różnych miesiącach. Względem ogólnej pewności dla tego dnia:",

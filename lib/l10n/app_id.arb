@@ -82,6 +82,7 @@
   "condDewPoint": "Titik embun {value}",
   "honestyBand": "Indeks Penerbangan Semut: {band} - lebih baik dari {percentile}% hari di lintang Anda bulan ini.",
   "honestyOdds": "Sekitar 1 dari {n} hari seperti ini ada penerbangan yang dilaporkan.",
+  "honestyLocal": "Peringkat ini membandingkan hari tersebut dengan hari rata-rata di daerah Anda.",
   "honestyScore": "Skor mentah model: {score} (porsi hutan yang memilih \"terbang\" - bukan probabilitas).",
   "sizeSeasonTitle": "Ukuran mana yang sedang musim?",
   "sizeSeasonExplainer": "Ukuran ratu yang berbeda memuncak di bulan berbeda. Relatif terhadap keyakinan keseluruhan hari itu:",

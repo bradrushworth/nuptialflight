@@ -288,6 +288,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Hodnocení porovnává tento den s průměrným dnem ve vašem okolí.';
+
+  @override
   String honestyScore(String score) {
     return 'Hrubé skóre modelu: $score (podíl lesa hlasujícího pro \"let\" - není to pravděpodobnost).';
   }

@@ -290,6 +290,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Derece, bu günü bölgenizdeki ortalama bir günle karşılaştırır.';
+
+  @override
   String honestyScore(String score) {
     return 'Ham model puanı: $score (ormanın \"uçuş\" oyu veren payı - bir olasılık değildir).';
   }

@@ -1,4 +1,4 @@
 Nieuw: je kunt op de kaart één niveau verder inzoomen en ziet de namen van kleinere plaatsen.
-Verbeterd: de niveaus 'Veelbelovend' en 'Uitstekend' zijn strenger en sluiten beter aan bij de gemelde vluchten. Je ziet ze daardoor minder vaak.
+Verbeterd: de niveaus vergelijken elke dag nu met het gemiddelde in jouw omgeving, en 'Veelbelovend' en 'Uitstekend' sluiten beter aan bij de gemelde vluchten.
 Opgelost: voor sommige vluchten die in de buurt waren gemeld kwam geen melding, en voor andere kwamen er twee.
 Verbeterd: updates op de achtergrond zijn betrouwbaarder en een zeldzame crash is opgelost.

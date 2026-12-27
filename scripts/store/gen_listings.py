@@ -52,7 +52,7 @@ L['en'] = dict(
 Every ant colony waits for the perfect day - then fills the sky with winged queens on their nuptial flight. Ant keepers wait for the same day. This app tells you when it's coming.
 
 THE ANT FLIGHT INDEX
-Instead of a meaningless percentage, every day gets a clear rating - No-fly, Quiet, Fair, Promising or Prime - based on how today's weather compares with years of historical days at your latitude and time of year. The ratings are anchored to calibrated odds: Prime means odds at least 4 times the everyday base rate - drop everything and get outside. Most days rate Quiet, so Prime is rare.
+Instead of a meaningless percentage, every day gets a clear rating - No-fly, Quiet, Fair, Promising or Prime - based on how today's weather compares with years of historical days at your latitude and time of year. The ratings are anchored to calibrated odds: Prime means odds at least twice the average for your area - drop everything and get outside. Most days rate Quiet, so Prime is rare.
 
 HONEST ODDS
 "About 1 in 7 days like this see a reported flight." Calibrated against thousands of real sightings - never a made-up probability.
@@ -89,7 +89,7 @@ L['tr'] = dict(
 Her karınca kolonisi mükemmel günü bekler - sonra gökyüzü çiftleşme uçuşuna çıkan kanatlı kraliçelerle dolar. Karınca besleyenler de aynı günü bekler. Bu uygulama o günün ne zaman geleceğini söyler.
 
 KARINCA UÇUŞ ENDEKSİ
-Anlamsız bir yüzde yerine her gün net bir derece alır: Uçuş yok, Sakin, Orta, Umut verici veya Mükemmel. Derece, bugünkü havanın enleminizde ve mevsiminizde yıllardır görülen günlerle karşılaştırılmasına ve kalibre edilmiş olasılıklara dayanır: Mükemmel, olasılığın olağan temel oranın en az 4 katı olduğu anlamına gelir - her şeyi bırakıp dışarı çıkın. Günlerin çoğu Sakin'dir, bu yüzden Mükemmel nadirdir.
+Anlamsız bir yüzde yerine her gün net bir derece alır: Uçuş yok, Sakin, Orta, Umut verici veya Mükemmel. Derece, bugünkü havanın enleminizde ve mevsiminizde yıllardır görülen günlerle karşılaştırılmasına ve kalibre edilmiş olasılıklara dayanır: Mükemmel, olasılığın bölgenizdeki ortalamanın en az 2 katı olduğu anlamına gelir - her şeyi bırakıp dışarı çıkın. Günlerin çoğu Sakin'dir, bu yüzden Mükemmel nadirdir.
 
 DÜRÜST OLASILIKLAR
 "Böyle günlerin yaklaşık 7'sinden 1'inde uçuş bildirilir." Binlerce gerçek gözlemle kalibre edilmiştir - asla uydurma bir olasılık değildir.
@@ -125,7 +125,7 @@ L['fil'] = dict(
 Naghihintay ang bawat kolonya ng langgam ng perpektong araw - saka pupunuin ang langit ng mga may pakpak na reyna sa kanilang nuptial flight. Ganoon din ang mga nag-aalaga ng langgam. Sasabihin ng app na ito kung kailan darating ang araw na iyon.
 
 ANG ANT FLIGHT INDEX
-Sa halip na walang kwentang porsyento, bawat araw ay may malinaw na rating - Walang lipad, Tahimik, Katamtaman, Promising o Prime - batay sa paghahambing ng panahon ngayon sa mga nakaraang taon sa inyong latitude at panahon ng taon. Nakabatay ang mga rating sa na-calibrate na tsansa: ang Prime ay nangangahulugang tsansang hindi bababa sa 4 na beses ng karaniwang batayang antas - iwanan ang lahat at lumabas. Karamihan ng mga araw ay Tahimik, kaya bihira ang Prime.
+Sa halip na walang kwentang porsyento, bawat araw ay may malinaw na rating - Walang lipad, Tahimik, Katamtaman, Promising o Prime - batay sa paghahambing ng panahon ngayon sa mga nakaraang taon sa inyong latitude at panahon ng taon. Nakabatay ang mga rating sa na-calibrate na tsansa: ang Prime ay nangangahulugang tsansang hindi bababa sa 2 beses ng karaniwan sa inyong lugar - iwanan ang lahat at lumabas. Karamihan ng mga araw ay Tahimik, kaya bihira ang Prime.
 
 TAPAT NA TSANSA
 "Humigit-kumulang 1 sa 7 araw na ganito ang may naiulat na lipad." Na-calibrate sa libu-libong totoong ulat - hindi kailanman imbentong probabilidad.
@@ -161,7 +161,7 @@ L['es'] = dict(
 Cada colonia de hormigas espera el día perfecto - y entonces llena el cielo de reinas aladas en su vuelo nupcial. Los criadores de hormigas esperan el mismo día. Esta app te dice cuándo llega.
 
 EL ÍNDICE DE VUELO
-En lugar de un porcentaje sin sentido, cada día recibe una valoración clara: Sin vuelo, Tranquilo, Regular, Prometedor u Óptimo, según cómo se compara el tiempo de hoy con años de días históricos en tu latitud y época del año. Las valoraciones se basan en probabilidades calibradas: Óptimo significa una probabilidad al menos 4 veces superior a la tasa base habitual: déjalo todo y sal. La mayoría de los días son Tranquilos, así que Óptimo es poco frecuente.
+En lugar de un porcentaje sin sentido, cada día recibe una valoración clara: Sin vuelo, Tranquilo, Regular, Prometedor u Óptimo, según cómo se compara el tiempo de hoy con años de días históricos en tu latitud y época del año. Las valoraciones se basan en probabilidades calibradas: Óptimo significa una probabilidad de al menos el doble de la media de tu zona: déjalo todo y sal. La mayoría de los días son Tranquilos, así que Óptimo es poco frecuente.
 
 PROBABILIDADES HONESTAS
 "Aproximadamente 1 de cada 7 días como este registra un vuelo." Calibrado con miles de avistamientos reales - nunca una probabilidad inventada.
@@ -197,7 +197,7 @@ L['fr'] = dict(
 Chaque colonie de fourmis attend le jour parfait - puis remplit le ciel de reines ailées pour leur vol nuptial. Les éleveurs de fourmis attendent le même jour. Cette appli vous dit quand il arrive.
 
 L'INDICE DE VOL
-Au lieu d'un pourcentage sans signification, chaque jour reçoit une note claire : Aucun vol, Calme, Moyen, Prometteur ou Idéal, selon la comparaison de la météo du jour avec des années de journées historiques à votre latitude et à cette période de l'année. Les notes reposent sur des probabilités calibrées : Idéal signifie une probabilité au moins 4 fois supérieure au taux de base habituel - laissez tout et sortez. La plupart des jours sont Calmes, donc Idéal est rare.
+Au lieu d'un pourcentage sans signification, chaque jour reçoit une note claire : Aucun vol, Calme, Moyen, Prometteur ou Idéal, selon la comparaison de la météo du jour avec des années de journées historiques à votre latitude et à cette période de l'année. Les notes reposent sur des probabilités calibrées : Idéal signifie une probabilité d'au moins le double de la moyenne de votre région - laissez tout et sortez. La plupart des jours sont Calmes, donc Idéal est rare.
 
 DES PROBABILITÉS HONNÊTES
 « Environ 1 jour sur 7 comme celui-ci donne lieu à un vol signalé. » Calibré sur des milliers d'observations réelles - jamais une probabilité inventée.
@@ -233,7 +233,7 @@ L['de'] = dict(
 Jede Ameisenkolonie wartet auf den perfekten Tag - dann füllt sie den Himmel mit geflügelten Königinnen auf ihrem Hochzeitsflug. Ameisenhalter warten auf denselben Tag. Diese App sagt dir, wann er kommt.
 
 DER AMEISENFLUG-INDEX
-Statt einer bedeutungslosen Prozentzahl bekommt jeder Tag eine klare Bewertung: Kein Flug, Ruhig, Mäßig, Vielversprechend oder Erstklassig - je nachdem, wie das heutige Wetter im Vergleich zu Jahren historischer Tage auf deinem Breitengrad und zu dieser Jahreszeit abschneidet. Die Bewertungen beruhen auf kalibrierten Chancen: Erstklassig heißt, die Chance liegt mindestens beim 4-Fachen der üblichen Grundrate - alles stehen lassen und raus. Die meisten Tage sind Ruhig, deshalb ist Erstklassig selten.
+Statt einer bedeutungslosen Prozentzahl bekommt jeder Tag eine klare Bewertung: Kein Flug, Ruhig, Mäßig, Vielversprechend oder Erstklassig - je nachdem, wie das heutige Wetter im Vergleich zu Jahren historischer Tage auf deinem Breitengrad und zu dieser Jahreszeit abschneidet. Die Bewertungen beruhen auf kalibrierten Chancen: Erstklassig heißt, die Chance ist mindestens doppelt so hoch wie der Durchschnitt in deiner Gegend - alles stehen lassen und raus. Die meisten Tage sind Ruhig, deshalb ist Erstklassig selten.
 
 EHRLICHE CHANCEN
 "Etwa an 1 von 7 Tagen wie diesem wird ein Flug gemeldet." Kalibriert an Tausenden echter Sichtungen - nie eine erfundene Wahrscheinlichkeit.
@@ -270,7 +270,7 @@ L['pl'] = dict(
 Każda kolonia mrówek czeka na idealny dzień - a potem wypełnia niebo uskrzydlonymi królowymi w locie godowym. Hodowcy mrówek czekają na ten sam dzień. Ta aplikacja mówi, kiedy nadejdzie.
 
 INDEKS LOTÓW MRÓWEK
-Zamiast bezsensownego procentu każdy dzień dostaje czytelną ocenę: Brak lotów, Spokojnie, Przeciętny, Obiecująco albo Znakomicie - na podstawie porównania dzisiejszej pogody z latami historycznych dni na Twojej szerokości geograficznej i o tej porze roku. Oceny opierają się na skalibrowanych szansach: Znakomicie oznacza szansę co najmniej 4 razy większą od zwykłego poziomu bazowego - rzuć wszystko i wyjdź na zewnątrz. Większość dni to Spokojnie, więc Znakomicie zdarza się rzadko.
+Zamiast bezsensownego procentu każdy dzień dostaje czytelną ocenę: Brak lotów, Spokojnie, Przeciętny, Obiecująco albo Znakomicie - na podstawie porównania dzisiejszej pogody z latami historycznych dni na Twojej szerokości geograficznej i o tej porze roku. Oceny opierają się na skalibrowanych szansach: Znakomicie oznacza szansę co najmniej 2 razy większą od średniej w Twojej okolicy - rzuć wszystko i wyjdź na zewnątrz. Większość dni to Spokojnie, więc Znakomicie zdarza się rzadko.
 
 UCZCIWE SZANSE
 "Mniej więcej w 1 na 7 takich dni ktoś zgłasza lot." Skalibrowane na tysiącach prawdziwych obserwacji - nigdy wymyślone prawdopodobieństwo.
@@ -307,7 +307,7 @@ L['cs'] = dict(
 Každá mravenčí kolonie čeká na dokonalý den - a pak naplní oblohu okřídlenými královnami při svatebním letu. Chovatelé mravenců čekají na tentýž den. Tahle aplikace vám řekne, kdy přijde.
 
 INDEX LETŮ MRAVENCŮ
-Místo bezvýznamného procenta dostane každý den jasné hodnocení: Bez letů, Klid, Průměrný, Nadějné nebo Vynikající - podle toho, jak si dnešní počasí stojí ve srovnání s lety historických dní na vaší zeměpisné šířce a v tomto ročním období. Hodnocení vychází z kalibrovaných šancí: Vynikající znamená šanci alespoň 4krát vyšší, než je obvyklá základní úroveň - nechte všeho a jděte ven. Většina dní je Klid, takže Vynikající je vzácné.
+Místo bezvýznamného procenta dostane každý den jasné hodnocení: Bez letů, Klid, Průměrný, Nadějné nebo Vynikající - podle toho, jak si dnešní počasí stojí ve srovnání s lety historických dní na vaší zeměpisné šířce a v tomto ročním období. Hodnocení vychází z kalibrovaných šancí: Vynikající znamená šanci alespoň 2krát vyšší, než je průměr ve vašem okolí - nechte všeho a jděte ven. Většina dní je Klid, takže Vynikající je vzácné.
 
 POCTIVÉ ŠANCE
 "Zhruba v 1 ze 7 takových dní někdo nahlásí let." Kalibrováno na tisících skutečných pozorování - nikdy vymyšlená pravděpodobnost.
@@ -344,7 +344,7 @@ L['el'] = dict(
 Κάθε αποικία μυρμηγκιών περιμένει την τέλεια μέρα - και μετά γεμίζει τον ουρανό με φτερωτές βασίλισσες στη γαμήλια πτήση τους. Οι εκτροφείς μυρμηγκιών περιμένουν την ίδια μέρα. Αυτή η εφαρμογή σάς λέει πότε έρχεται.
 
 Ο ΔΕΙΚΤΗΣ ΠΤΗΣΕΩΝ
-Αντί για ένα ποσοστό χωρίς νόημα, κάθε μέρα παίρνει μια καθαρή βαθμολογία: Καμία πτήση, Ήσυχα, Μέτρια, Ελπιδοφόρα ή Κορυφαία - ανάλογα με το πώς συγκρίνεται ο σημερινός καιρός με χρόνια ιστορικών ημερών στο γεωγραφικό σας πλάτος και αυτή την εποχή. Οι βαθμολογίες βασίζονται σε βαθμονομημένες πιθανότητες: Κορυφαία σημαίνει πιθανότητα τουλάχιστον 4 φορές μεγαλύτερη από το συνηθισμένο βασικό ποσοστό - αφήστε τα όλα και βγείτε έξω. Οι περισσότερες μέρες είναι Ήσυχες, γι' αυτό η Κορυφαία είναι σπάνια.
+Αντί για ένα ποσοστό χωρίς νόημα, κάθε μέρα παίρνει μια καθαρή βαθμολογία: Καμία πτήση, Ήσυχα, Μέτρια, Ελπιδοφόρα ή Κορυφαία - ανάλογα με το πώς συγκρίνεται ο σημερινός καιρός με χρόνια ιστορικών ημερών στο γεωγραφικό σας πλάτος και αυτή την εποχή. Οι βαθμολογίες βασίζονται σε βαθμονομημένες πιθανότητες: Κορυφαία σημαίνει πιθανότητα τουλάχιστον διπλάσια από τον μέσο όρο της περιοχής σας - αφήστε τα όλα και βγείτε έξω. Οι περισσότερες μέρες είναι Ήσυχες, γι' αυτό η Κορυφαία είναι σπάνια.
 
 ΕΙΛΙΚΡΙΝΕΙΣ ΠΙΘΑΝΟΤΗΤΕΣ
 «Περίπου 1 στις 7 τέτοιες μέρες αναφέρεται πτήση.» Βαθμονομημένο σε χιλιάδες αληθινές παρατηρήσεις - ποτέ μια επινοημένη πιθανότητα.
@@ -380,7 +380,7 @@ L['pt'] = dict(
 Toda colônia de formigas espera o dia perfeito - e então enche o céu de rainhas aladas no seu voo nupcial. Criadores de formigas esperam o mesmo dia. Este app diz quando ele vem.
 
 O ÍNDICE DE VOO
-Em vez de uma porcentagem sem sentido, cada dia recebe uma nota clara: Sem voo, Calmo, Razoável, Promissor ou Excelente - conforme o tempo de hoje se compara a anos de dias históricos na sua latitude e época do ano. As notas se baseiam em chances calibradas: Excelente significa uma chance pelo menos 4 vezes maior que a taxa de base habitual - largue tudo e vá para fora. A maioria dos dias é Calmo, então Excelente é raro.
+Em vez de uma porcentagem sem sentido, cada dia recebe uma nota clara: Sem voo, Calmo, Razoável, Promissor ou Excelente - conforme o tempo de hoje se compara a anos de dias históricos na sua latitude e época do ano. As notas se baseiam em chances calibradas: Excelente significa uma chance de pelo menos o dobro da média da sua região - largue tudo e vá para fora. A maioria dos dias é Calmo, então Excelente é raro.
 
 CHANCES HONESTAS
 "Cerca de 1 em cada 7 dias como este tem um voo relatado." Calibrado com milhares de relatos reais - nunca uma probabilidade inventada.
@@ -416,7 +416,7 @@ L['nl'] = dict(
 Elke mierenkolonie wacht op de perfecte dag - en vult dan de lucht met gevleugelde koninginnen tijdens hun bruidsvlucht. Mierenhouders wachten op diezelfde dag. Deze app vertelt je wanneer die komt.
 
 DE MIERENVLUCHT-INDEX
-In plaats van een betekenisloos percentage krijgt elke dag een heldere score: Geen vlucht, Rustig, Redelijk, Veelbelovend of Uitstekend - op basis van hoe het weer van vandaag zich verhoudt tot jaren aan historische dagen op jouw breedtegraad en in dit seizoen. De scores zijn gebaseerd op gekalibreerde kansen: Uitstekend betekent een kans van minstens 4 keer het gebruikelijke basisniveau - laat alles vallen en ga naar buiten. De meeste dagen zijn Rustig, dus Uitstekend is zeldzaam.
+In plaats van een betekenisloos percentage krijgt elke dag een heldere score: Geen vlucht, Rustig, Redelijk, Veelbelovend of Uitstekend - op basis van hoe het weer van vandaag zich verhoudt tot jaren aan historische dagen op jouw breedtegraad en in dit seizoen. De scores zijn gebaseerd op gekalibreerde kansen: Uitstekend betekent een kans van minstens 2 keer het gemiddelde in jouw omgeving - laat alles vallen en ga naar buiten. De meeste dagen zijn Rustig, dus Uitstekend is zeldzaam.
 
 EERLIJKE KANSEN
 "Ongeveer 1 op de 7 dagen zoals deze levert een gemelde vlucht op." Gekalibreerd op duizenden echte waarnemingen - nooit een verzonnen kans.
@@ -452,7 +452,7 @@ L['id'] = dict(
 Setiap koloni semut menunggu hari yang sempurna - lalu memenuhi langit dengan ratu bersayap dalam penerbangan kawin mereka. Pemelihara semut menunggu hari yang sama. Aplikasi ini memberi tahu kapan hari itu tiba.
 
 INDEKS PENERBANGAN SEMUT
-Alih-alih persentase tanpa makna, setiap hari mendapat peringkat yang jelas: Tidak terbang, Tenang, Cukup, Menjanjikan, atau Prima - berdasarkan perbandingan cuaca hari ini dengan bertahun-tahun data historis di lintang dan musim Anda. Peringkat berpatokan pada peluang terkalibrasi: Prima berarti peluang setidaknya 4 kali lipat dari laju dasar yang biasa - tinggalkan semuanya dan keluarlah. Sebagian besar hari berstatus Tenang, jadi Prima jarang terjadi.
+Alih-alih persentase tanpa makna, setiap hari mendapat peringkat yang jelas: Tidak terbang, Tenang, Cukup, Menjanjikan, atau Prima - berdasarkan perbandingan cuaca hari ini dengan bertahun-tahun data historis di lintang dan musim Anda. Peringkat berpatokan pada peluang terkalibrasi: Prima berarti peluang setidaknya 2 kali lipat dari rata-rata di daerah Anda - tinggalkan semuanya dan keluarlah. Sebagian besar hari berstatus Tenang, jadi Prima jarang terjadi.
 
 PELUANG YANG JUJUR
 "Sekitar 1 dari 7 hari seperti ini ada penerbangan yang dilaporkan." Dikalibrasi dengan ribuan laporan nyata - bukan probabilitas karangan.
@@ -488,7 +488,7 @@ L['ms'] = dict(
 Setiap koloni semut menunggu hari yang sempurna - lalu memenuhi langit dengan permaisuri bersayap dalam penerbangan kahwin mereka. Pemelihara semut menunggu hari yang sama. Aplikasi ini memberitahu bila hari itu tiba.
 
 INDEKS PENERBANGAN SEMUT
-Bukan peratusan tanpa makna, setiap hari mendapat penarafan jelas: Tiada penerbangan, Tenang, Sederhana, Menjanjikan atau Terbaik - berdasarkan perbandingan cuaca hari ini dengan bertahun-tahun data lampau di latitud dan musim anda. Penarafan berpandukan peluang terkalibrasi: Terbaik bermakna peluang sekurang-kurangnya 4 kali ganda kadar asas biasa - tinggalkan semuanya dan keluarlah. Kebanyakan hari bertaraf Tenang, jadi Terbaik jarang berlaku.
+Bukan peratusan tanpa makna, setiap hari mendapat penarafan jelas: Tiada penerbangan, Tenang, Sederhana, Menjanjikan atau Terbaik - berdasarkan perbandingan cuaca hari ini dengan bertahun-tahun data lampau di latitud dan musim anda. Penarafan berpandukan peluang terkalibrasi: Terbaik bermakna peluang sekurang-kurangnya 2 kali ganda purata di kawasan anda - tinggalkan semuanya dan keluarlah. Kebanyakan hari bertaraf Tenang, jadi Terbaik jarang berlaku.
 
 PELUANG YANG JUJUR
 "Kira-kira 1 daripada 7 hari seperti ini ada penerbangan dilaporkan." Ditentukur dengan ribuan laporan sebenar - bukan kebarangkalian rekaan.

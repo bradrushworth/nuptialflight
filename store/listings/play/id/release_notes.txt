@@ -1,4 +1,4 @@
 Baru: peta dapat diperbesar satu tingkat lagi dan menampilkan nama kota-kota kecil.
-Ditingkatkan: peringkat "Menjanjikan" dan "Prima" kini lebih ketat dan lebih sesuai dengan penerbangan yang dilaporkan, jadi akan lebih jarang muncul.
+Ditingkatkan: peringkat kini membandingkan setiap hari dengan rata-rata di daerah Anda, dan "Menjanjikan" serta "Prima" lebih sesuai dengan penerbangan yang dilaporkan.
 Diperbaiki: beberapa penerbangan yang dilaporkan di dekat Anda tidak diberitahukan, dan beberapa lainnya diberitahukan dua kali.
 Ditingkatkan: pembaruan di latar belakang lebih andal, dan crash yang jarang terjadi telah diperbaiki.

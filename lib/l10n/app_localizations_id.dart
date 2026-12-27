@@ -290,6 +290,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Peringkat ini membandingkan hari tersebut dengan hari rata-rata di daerah Anda.';
+
+  @override
   String honestyScore(String score) {
     return 'Skor mentah model: $score (porsi hutan yang memilih \"terbang\" - bukan probabilitas).';
   }

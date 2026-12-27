@@ -3,7 +3,7 @@ Vliegen ze vandaag?
 Elke mierenkolonie wacht op de perfecte dag - en vult dan de lucht met gevleugelde koninginnen tijdens hun bruidsvlucht. Mierenhouders wachten op diezelfde dag. Deze app vertelt je wanneer die komt.
 
 DE MIERENVLUCHT-INDEX
-In plaats van een betekenisloos percentage krijgt elke dag een heldere score: Geen vlucht, Rustig, Redelijk, Veelbelovend of Uitstekend - op basis van hoe het weer van vandaag zich verhoudt tot jaren aan historische dagen op jouw breedtegraad en in dit seizoen. De scores zijn gebaseerd op gekalibreerde kansen: Uitstekend betekent een kans van minstens 4 keer het gebruikelijke basisniveau - laat alles vallen en ga naar buiten. De meeste dagen zijn Rustig, dus Uitstekend is zeldzaam.
+In plaats van een betekenisloos percentage krijgt elke dag een heldere score: Geen vlucht, Rustig, Redelijk, Veelbelovend of Uitstekend - op basis van hoe het weer van vandaag zich verhoudt tot jaren aan historische dagen op jouw breedtegraad en in dit seizoen. De scores zijn gebaseerd op gekalibreerde kansen: Uitstekend betekent een kans van minstens 2 keer het gemiddelde in jouw omgeving - laat alles vallen en ga naar buiten. De meeste dagen zijn Rustig, dus Uitstekend is zeldzaam.
 
 EERLIJKE KANSEN
 "Ongeveer 1 op de 7 dagen zoals deze levert een gemelde vlucht op." Gekalibreerd op duizenden echte waarnemingen - nooit een verzonnen kans.

@@ -82,6 +82,7 @@
   "condDewPoint": "Punto de rocío {value}",
   "honestyBand": "Índice de Vuelo: {band} - mejor que el {percentile}% de los días en tu latitud este mes.",
   "honestyOdds": "Aproximadamente 1 de cada {n} días como este recibe un vuelo reportado.",
+  "honestyLocal": "El nivel compara este día con un día medio en tu zona.",
   "honestyScore": "Puntuación bruta del modelo: {score} (fracción del bosque que vota \"vuelo\" - no es una probabilidad).",
   "sizeSeasonTitle": "¿Qué tamaño está en temporada?",
   "sizeSeasonExplainer": "Cada tamaño de reina alcanza su pico en meses distintos. Respecto a la confianza de este día:",
