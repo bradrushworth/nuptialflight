@@ -503,3 +503,92 @@ holdout within 0.004 (daily 0.661 / 0.640 vs 0.660 / 0.639; hourly 0.672 / 0.662
 vs 0.671 / 0.666). The forward-holdout, rebuilt-arm and bootstrap code was
 throwaway analysis in a scratch directory and is described above rather than
 committed.
+
+## Part 8 — odds fitted on days the models had not seen (2026-12-27)
+
+No retrain. The calibration tables in `assets/flight_stats.json` were rebuilt,
+because the bands and the "1 in N" odds promised about twice what they
+delivered.
+
+### The problem
+
+`flight_stats_pipeline.py` fitted the isotonic score→probability table on the
+shipped forests' scores for the same rows those forests were trained on. A
+forest scores its own training rows far better than new ones (daily AUC 0.780
+on training rows, 0.639 on later rows), so the table learned odds that only
+hold for memorised days. Its cross-validation split the isotonic fit but not
+the forest, so it could not see this.
+
+Checked on every row from 2026-08-30 on (25,698 daily rows, 930 flights, not
+deduped, matching how the table is fitted). "Promised" is against the fitting
+base rate, "happened" against the later rows' own rate of 3.6%:
+
+| old table | promised | happened |
+|---|---|---|
+| daily Promising | 3.0x average (1 in 7) | 2.1x (1 in 13) |
+| daily Prime | 4.6x (1 in 5) | 2.6x (1 in 11) |
+| hourly Promising | 2.6x (1 in 8) | 2.1x (1 in 13) |
+| hourly Prime | 4.4x (1 in 5) | 3.2x (1 in 9) |
+
+### The fix
+
+The table is now fitted on a score for each row from a forest that never saw
+that row's install: five folds by install for rows before the training cutoff,
+the shipped forest itself for later rows. The top 300 scores share one value,
+because without that a few lucky rows read as certain (hourly 0.80 → 100%).
+
+The method was tested by fitting on rows before 2026-08-30 only and judging on
+the later ones. (The shipped table then uses all 248,397 rows.)
+
+| new table, unseen rows | share of rows | flights | happened |
+|---|---|---|---|
+| daily Fair | 33.6% | 374 | 1.2x average |
+| daily Promising | 5.7% | 159 | 3.0x |
+| daily Prime | 0.5% | 16 | 3.4x |
+| hourly Fair | 30.1% | 397 | 1.4x |
+| hourly Promising | 5.8% | 154 | 2.8x |
+| hourly Prime | 0.3% | 13 | 4.1x |
+
+Brier on those rows fell from 0.03540 to 0.03477 daily and 0.03495 to 0.03453
+hourly. The old daily table was worse than quoting the same odds every day
+(0.03488); the new one is better. Bootstrapped over installs, the improvement
+is above zero for both (95% ranges 0.00049–0.00082 and 0.00029–0.00053).
+
+Band thresholds in raw score (1x / 2x / 4x base rate):
+
+| | 1x | 2x | 4x |
+|---|---|---|---|
+| daily, 2026-09-05 | 0.46 | 0.57 | 0.76 |
+| **daily, 2026-12-27** | **0.46** | **0.62** | **0.78** |
+| hourly, 2026-09-05 | 0.45 | 0.57 | 0.70 |
+| **hourly, 2026-12-27** | **0.46** | **0.63** | **0.77** |
+
+### What users see
+
+- Fewer Promising days, and more of them called Fair.
+- Prime days, and so Prime notifications, about a third as common (1.5% of
+  daily rows before, 0.5% now).
+- The best possible odds are about 1 in 4, not 1 in 2.
+
+### Limits
+
+- Prime rests on 16 daily and 13 hourly flights here, so its multiple is
+  rough.
+- The odds are still a little high in absolute terms (Promising says 1 in 7,
+  1 in 9 happened), because fewer days had a report in this period (3.6%
+  against 4.7% before).
+- The models still rank days only modestly well. This changes what a score is
+  said to mean, not how good the score is.
+
+### Retraining was tried again, and does not help
+
+Same recipe and the seeded dedup, tested on rows from 2026-11-01 on (279
+flights):
+
+| | daily AUC / AP | hourly AUC / AP |
+|---|---|---|
+| shipped | 0.662 / 0.107 | 0.684 / 0.118 |
+| retrained on rows before 2026-11-01 | 0.662 / 0.109 | 0.694 / 0.117 |
+
+The AUC difference spans zero for both, over installs: [-0.013, +0.014] daily
+and [-0.004, +0.028] hourly.

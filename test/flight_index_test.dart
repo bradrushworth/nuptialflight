@@ -116,10 +116,16 @@ void main() {
       expect(FlightIndex().calibratedProbability(oneIn35Score), lessThan(base));
       expect(bandFor(oneIn35Score), FlightBand.quiet);
       // And the ladder still opens up for genuinely good days (anchors
-      // re-pinned for the 2026-08-30 28-feature stats build).
-      expect(bandFor(0.50), FlightBand.watchful); // ~1.4x base
-      expect(bandFor(0.60), FlightBand.promising); // ~3.0x base
+      // re-pinned for the 2026-12-27 table, the first fitted on scores for
+      // days the forest had not seen).
+      expect(bandFor(0.50), FlightBand.watchful); // ~1.3x base
+      expect(bandFor(0.60), FlightBand.watchful); // ~1.8x base, was "3x"
+      expect(bandFor(0.70), FlightBand.promising); // ~3.6x base
       expect(bandFor(0.80), FlightBand.prime); // >4x base (~1-in-5+)
+      // No score is near certain. The table fitted on training rows ended at
+      // 1 in 2; on unseen days Prime ran about 1 in 8.
+      expect(FlightIndex().calibratedProbability(0.99), lessThan(0.30));
+      expect(FlightIndex().calibratedProbabilityHourly(0.99), lessThan(0.30));
     });
   });
 
@@ -141,11 +147,11 @@ void main() {
     test('hourly bands use the hourly table, not the daily one', () {
       FlightIndex.loadFromString(
           File('assets/flight_stats.json').readAsStringSync());
-      // On the 2026-09-05 fit Prime opens at raw 0.70 hourly but 0.76 daily,
-      // so a 0.72 hour is Prime while a 0.72 DAY is only Promising. If this
+      // On the 2026-12-27 fit Prime opens at raw 0.77 hourly but 0.78 daily,
+      // so a 0.77 hour is Prime while a 0.77 DAY is only Promising. If this
       // ever collapses to one value the two tables have been conflated.
-      expect(bandForHourly(0.72), FlightBand.prime);
-      expect(bandFor(0.72), FlightBand.promising);
+      expect(bandForHourly(0.77), FlightBand.prime);
+      expect(bandFor(0.77), FlightBand.promising);
     });
 
     test('hourly ladder is monotone and respects its own base rate', () {

@@ -187,17 +187,19 @@ contract with `lib/controller/leadup_features.dart` AND
 - **Ant Flight Index** (`lib/controller/flight_index.dart` +
   `assets/flight_stats.json`): raw scores are NOT probabilities (tree-vote
   fractions, Brier 0.19 if read as one). The UI therefore presents a
-  percentile vs ~219k historical days at the same hemisphere+month, a named
+  percentile vs ~248k historical days at the same hemisphere+month, a named
   band, and calibrated "1 in N days like this see a reported flight" odds
-  (isotonic fit, cv Brier 0.043). Since the 2026-08-30 recalibration the
+  (isotonic fit on scores for days the forest never saw; Part 8 of
+  `docs/model_training_findings.md`). Since the 2026-08-30 recalibration the
   bands are anchored to CALIBRATED ODDS as multiples of the all-days base
   rate, NOT to seasonal percentile: quiet < 1x base, Fair >= 1x, Promising
   >= 2x, Prime >= 4x. Consequence to design around: **quiet is the majority
-  band** (~53-79% of days). Any UI that collapses on a quiet day is broken
+  band** (~60% of days). Any UI that collapses on a quiet day is broken
   - test with one.
   Regenerate the stats asset with `python scripts/flight_stats_pipeline.py`
   after every model retrain — it scores the live flights DB with the SHIPPED
-  model JSON, so it must run after the new model assets are in place.
+  model JSON, so it must run after the new model assets are in place, and
+  with `MODEL_TRAINED_BEFORE` in that script set to the new training cutoff.
   Notifications fire on Prime days only.
 
 ## UI conventions (post-2.17.0 Material 3 overhaul)
