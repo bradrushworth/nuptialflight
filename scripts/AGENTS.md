@@ -97,8 +97,12 @@ not**, for rows the models were trained on: a forest scores its own training
 rows far too well, which once made the bands promise about twice what they
 delivered. Those rows are scored by a forest of the same recipe fitted on
 other installs. `MODEL_TRAINED_BEFORE` marks where the training rows end. The
-script finishes by printing promised against actual rates on later rows; read
-that before shipping the table.
+script finishes by printing promised against actual rates on later rows,
+overall and by region; read that before shipping the table.
+
+`local_average` (one grid per block) is what the bands divide by. It is a mean
+of the calibrated probabilities, so it must be rebuilt with them. `BARS` in the
+script mirrors `promisingMultiple` / `primeMultiple` in `flight_index.dart`.
 
 ## After a retrain
 

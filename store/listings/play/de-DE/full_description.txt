@@ -3,7 +3,7 @@ Fliegen sie heute?
 Jede Ameisenkolonie wartet auf den perfekten Tag - dann füllt sie den Himmel mit geflügelten Königinnen auf ihrem Hochzeitsflug. Ameisenhalter warten auf denselben Tag. Diese App sagt dir, wann er kommt.
 
 DER AMEISENFLUG-INDEX
-Statt einer bedeutungslosen Prozentzahl bekommt jeder Tag eine klare Bewertung: Kein Flug, Ruhig, Mäßig, Vielversprechend oder Erstklassig - je nachdem, wie das heutige Wetter im Vergleich zu Jahren historischer Tage auf deinem Breitengrad und zu dieser Jahreszeit abschneidet. Die Bewertungen beruhen auf kalibrierten Chancen: Erstklassig heißt, die Chance liegt mindestens beim 4-Fachen der üblichen Grundrate - alles stehen lassen und raus. Die meisten Tage sind Ruhig, deshalb ist Erstklassig selten.
+Statt einer bedeutungslosen Prozentzahl bekommt jeder Tag eine klare Bewertung: Kein Flug, Ruhig, Mäßig, Vielversprechend oder Erstklassig - je nachdem, wie das heutige Wetter im Vergleich zu Jahren historischer Tage auf deinem Breitengrad und zu dieser Jahreszeit abschneidet. Die Bewertungen beruhen auf kalibrierten Chancen: Erstklassig heißt, die Chance ist mindestens doppelt so hoch wie der Durchschnitt in deiner Gegend - alles stehen lassen und raus. Die meisten Tage sind Ruhig, deshalb ist Erstklassig selten.
 
 EHRLICHE CHANCEN
 "Etwa an 1 von 7 Tagen wie diesem wird ein Flug gemeldet." Kalibriert an Tausenden echter Sichtungen - nie eine erfundene Wahrscheinlichkeit.

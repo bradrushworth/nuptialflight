@@ -491,7 +491,8 @@ class _MyHomePageState extends State<MyHomePage> {
         .percentile(_dailyScore[i], _weather!.lat!, _monthOfDt(daily[i].dt!));
   }
 
-  FlightBand _dailyBandAt(int i) => bandFor(_dailyScore[i]);
+  FlightBand _dailyBandAt(int i) =>
+      bandFor(_dailyScore[i], _weather?.lat, _weather?.lon);
 
   /// Sends today's outlook to the home-screen widget: legacy percentage plus
   /// the localized Ant Flight Index band and odds.
@@ -726,6 +727,7 @@ class _MyHomePageState extends State<MyHomePage> {
         t.honestyBand(
             bandLabelOf(t, _dailyBandAt(day)), _dailyPercentileAt(day).round()),
         t.honestyOdds(FlightIndex().oneInN(_dailyScore[day])),
+        t.honestyLocal,
         t.honestyScore(_dailyScore[day].toStringAsFixed(2)),
       ],
     );
@@ -1031,18 +1033,20 @@ class _MyHomePageState extends State<MyHomePage> {
               HourlyChart(
                 // Hourly scores are banded with bandForHourly(), against the
                 // hourly-fitted calibration in flight_stats.json — NOT the
-                // daily one (they describe different distributions; on the
-                // 2026-09-05 fit Prime starts at raw 0.70 hourly vs 0.76
-                // daily). Each hour is still capped at the day's band via
-                // minBand(), because the hourly model has no rain or cloud
-                // feature and so cannot see a downpour. That cap is not
-                // about the daily model being better — it scores lower.
+                // daily one (they describe different distributions). Each hour
+                // is still capped at the day's band via minBand(), because the
+                // hourly model has no rain or cloud feature and so cannot see
+                // a downpour. That cap is not about the daily model being
+                // better — it scores lower.
                 points: [
                   for (int i = 0; i < hourlyCount; i++)
                     HourlyPoint(
                       hourly[i].dt!,
                       _hourlyPercentage[i],
-                      minBand(bandForHourly(_hourlyScore[i]), _dailyBandAt(0)),
+                      minBand(
+                          bandForHourly(
+                              _hourlyScore[i], weather.lat, weather.lon),
+                          _dailyBandAt(0)),
                     ),
                 ],
                 timezoneOffsetSeconds: weather.timezoneOffset ?? 0,

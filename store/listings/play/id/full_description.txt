@@ -3,7 +3,7 @@ Apakah hari ini mereka terbang?
 Setiap koloni semut menunggu hari yang sempurna - lalu memenuhi langit dengan ratu bersayap dalam penerbangan kawin mereka. Pemelihara semut menunggu hari yang sama. Aplikasi ini memberi tahu kapan hari itu tiba.
 
 INDEKS PENERBANGAN SEMUT
-Alih-alih persentase tanpa makna, setiap hari mendapat peringkat yang jelas: Tidak terbang, Tenang, Cukup, Menjanjikan, atau Prima - berdasarkan perbandingan cuaca hari ini dengan bertahun-tahun data historis di lintang dan musim Anda. Peringkat berpatokan pada peluang terkalibrasi: Prima berarti peluang setidaknya 4 kali lipat dari laju dasar yang biasa - tinggalkan semuanya dan keluarlah. Sebagian besar hari berstatus Tenang, jadi Prima jarang terjadi.
+Alih-alih persentase tanpa makna, setiap hari mendapat peringkat yang jelas: Tidak terbang, Tenang, Cukup, Menjanjikan, atau Prima - berdasarkan perbandingan cuaca hari ini dengan bertahun-tahun data historis di lintang dan musim Anda. Peringkat berpatokan pada peluang terkalibrasi: Prima berarti peluang setidaknya 2 kali lipat dari rata-rata di daerah Anda - tinggalkan semuanya dan keluarlah. Sebagian besar hari berstatus Tenang, jadi Prima jarang terjadi.
 
 PELUANG YANG JUJUR
 "Sekitar 1 dari 7 hari seperti ini ada penerbangan yang dilaporkan." Dikalibrasi dengan ribuan laporan nyata - bukan probabilitas karangan.

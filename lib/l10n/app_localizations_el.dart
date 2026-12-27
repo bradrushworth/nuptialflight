@@ -290,6 +290,10 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Η βαθμίδα συγκρίνει αυτή την ημέρα με μια μέση ημέρα στην περιοχή σας.';
+
+  @override
   String honestyScore(String score) {
     return 'Ακατέργαστο σκορ μοντέλου: $score (ποσοστό του δάσους που ψηφίζει \"πτήση\" - όχι πιθανότητα).';
   }

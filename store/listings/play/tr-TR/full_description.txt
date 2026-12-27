@@ -3,7 +3,7 @@ Bugün uçacaklar mı?
 Her karınca kolonisi mükemmel günü bekler - sonra gökyüzü çiftleşme uçuşuna çıkan kanatlı kraliçelerle dolar. Karınca besleyenler de aynı günü bekler. Bu uygulama o günün ne zaman geleceğini söyler.
 
 KARINCA UÇUŞ ENDEKSİ
-Anlamsız bir yüzde yerine her gün net bir derece alır: Uçuş yok, Sakin, Orta, Umut verici veya Mükemmel. Derece, bugünkü havanın enleminizde ve mevsiminizde yıllardır görülen günlerle karşılaştırılmasına ve kalibre edilmiş olasılıklara dayanır: Mükemmel, olasılığın olağan temel oranın en az 4 katı olduğu anlamına gelir - her şeyi bırakıp dışarı çıkın. Günlerin çoğu Sakin'dir, bu yüzden Mükemmel nadirdir.
+Anlamsız bir yüzde yerine her gün net bir derece alır: Uçuş yok, Sakin, Orta, Umut verici veya Mükemmel. Derece, bugünkü havanın enleminizde ve mevsiminizde yıllardır görülen günlerle karşılaştırılmasına ve kalibre edilmiş olasılıklara dayanır: Mükemmel, olasılığın bölgenizdeki ortalamanın en az 2 katı olduğu anlamına gelir - her şeyi bırakıp dışarı çıkın. Günlerin çoğu Sakin'dir, bu yüzden Mükemmel nadirdir.
 
 DÜRÜST OLASILIKLAR
 "Böyle günlerin yaklaşık 7'sinden 1'inde uçuş bildirilir." Binlerce gerçek gözlemle kalibre edilmiştir - asla uydurma bir olasılık değildir.

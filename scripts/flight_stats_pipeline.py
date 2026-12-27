@@ -26,6 +26,18 @@ CAL_FOLDS = 5
 # would read as "certain"), so at least this many share the top value.
 MIN_TOP_ROWS = 300
 
+# The local average the bands are measured against (localAverage() in
+# lib/controller/flight_index.dart): a 10-degree grid of the mean calibrated
+# probability, smoothed over LOCAL_KM and pulled towards the worldwide mean by
+# LOCAL_PRIOR place-days, so a place with no records gets the worldwide value.
+GRID_LAT = np.arange(-60, 81, 10)
+GRID_LON = np.arange(-180, 181, 10)
+LOCAL_KM = 750.0
+LOCAL_PRIOR = 200.0
+# Fair / Promising / Prime, as multiples of the local average. Mirrors
+# promisingMultiple and primeMultiple in flight_index.dart; only used to report.
+BARS = (1, 1.75, 2)
+
 # --- 1. fetch (same projection as the training notebook) ---
 # Credentials come from the environment only (see AGENTS.md security notes;
 # the previously committed password must be treated as rotated):
@@ -148,12 +160,66 @@ def fit_calibration(score, target):
     return np.maximum.accumulate(iso.predict(grid))
 
 
-def report(name, frame, table, base):
-    """Where the bands open, and how a table fitted only on rows before the
-    training cutoff does on the rows after it."""
-    for mult in (1, 2, 4):
-        hit = next((float(x) for x, p in zip(grid, table) if p >= mult * base), None)
-        print(f'  {name} {mult}x base ({mult * base:.4f}) reached at score {hit}')
+def local_average(frame, p):
+    """The mean of `p` over a whole year of days around each grid point.
+
+    Averaged over one value per place and day, then over the twelve months:
+    people open the app most in flight season, and an average of raw records
+    would be an average of good days.
+    """
+    c = pd.DataFrame({
+        'lat': np.floor(frame['lat'].astype(float) * 2) / 2 + 0.25,
+        'lon': np.floor(frame['lon'].astype(float) * 2) / 2 + 0.25,
+        'day': frame['dt'] // 86400, 'month': frame['month'], 'p': p})
+    c = c.groupby(['lat', 'lon', 'day', 'month'])['p'].mean().reset_index()
+    world = c.groupby('month')['p'].mean().mean()
+    c = c.groupby(['lat', 'lon', 'month'])['p'].agg(['sum', 'size']).reset_index()
+    lat, lon = np.radians(c['lat'].to_numpy()), np.radians(c['lon'].to_numpy())
+    total, count = c['sum'].to_numpy(), c['size'].to_numpy(float)
+    month = c['month'].to_numpy(int)
+    values = np.zeros((len(GRID_LAT), len(GRID_LON)))
+    for i, la in enumerate(np.radians(GRID_LAT)):
+        for j, lo in enumerate(np.radians(GRID_LON)):
+            km = 6371 * np.arccos(np.clip(
+                np.sin(la) * np.sin(lat)
+                + np.cos(la) * np.cos(lat) * np.cos(lon - lo), -1, 1))
+            w = np.exp(-0.5 * (km / LOCAL_KM) ** 2)
+            overall = (((w * total).sum() + LOCAL_PRIOR * world)
+                       / ((w * count).sum() + LOCAL_PRIOR))
+            by_month = ((np.bincount(month, w * total, 13)[1:]
+                         + LOCAL_PRIOR / 4 * overall)
+                        / (np.bincount(month, w * count, 13)[1:]
+                           + LOCAL_PRIOR / 4))
+            values[i, j] = by_month.mean()
+    return values
+
+
+def average_at(values, lat, lon):
+    """Bilinear lookup, as _localAverageIn() in flight_index.dart."""
+    y = np.clip((lat - GRID_LAT[0]) / 10, 0, len(GRID_LAT) - 1)
+    x = np.clip((lon - GRID_LON[0]) / 10, 0, len(GRID_LON) - 1)
+    r0, c0 = np.floor(y).astype(int), np.floor(x).astype(int)
+    r1, c1 = np.ceil(y).astype(int), np.ceil(x).astype(int)
+    v, u = y - r0, x - c0
+    return ((values[r0, c0] * (1 - u) + values[r0, c1] * u) * (1 - v)
+            + (values[r1, c0] * (1 - u) + values[r1, c1] * u) * v)
+
+
+def local_block(values):
+    return {'lat0': int(GRID_LAT[0]), 'lon0': int(GRID_LON[0]), 'step': 10,
+            'values': [[round(float(v), 4) for v in row] for row in values]}
+
+
+# Only to print the report by region; the app has no regions.
+REGIONS = {
+    'Australia+NZ': (-48, -10, 110, 180), 'Europe': (35, 72, -25, 45),
+    'North America': (24, 72, -170, -50), 'Asia': (-12, 40, 60, 150),
+    'Latin America': (-60, 24, -120, -30)}
+
+
+def report(name, frame):
+    """How tables fitted only on rows before the training cutoff do on the
+    rows after it, overall and by region."""
     old = (frame['dt'] < TRAINED_BEFORE).to_numpy()
     y = frame['target'].to_numpy(float)
     if y[~old].sum() < 200:
@@ -161,24 +227,37 @@ def report(name, frame, table, base):
         return
     s = frame['unseen'].to_numpy()
     past = fit_calibration(s[old], y[old])
-    b = y[old].mean()
+    lat, lon = (frame[k].to_numpy(float) for k in ('lat', 'lon'))
+    local = local_average(frame[old], np.interp(s[old], grid, past))
+    local = average_at(local, lat[~old], lon[~old])
     p, s, y = np.interp(s[~old], grid, past), s[~old], y[~old]
+    lat, lon = lat[~old], lon[~old]
     print(f'  {name} check on {len(y)} later rows: Brier '
           f'{((p - y) ** 2).mean():.5f} (same odds every day {y.var():.5f})')
-    band = np.select([s <= 0.011, p < b, p < 2 * b, p < 4 * b], [0, 1, 2, 3], 4)
-    for i, label in enumerate(['no-fly', 'quiet', 'fair', 'promising', 'prime']):
-        m = band == i
-        if m.any():
-            print(f'    {label:9s} {m.mean() * 100:5.1f}% of rows, {int(y[m].sum()):4d} flights:'
-                  f' promised {p[m].mean():.3f}, happened {y[m].mean():.3f}'
-                  f' ({y[m].mean() / y.mean():.2f}x average)')
+    band = np.select([s <= 0.011] + [p < k * local for k in BARS],
+                     [0, 1, 2, 3], 4)
+    everywhere = np.ones(len(y), bool)
+    for region, box in [('everywhere', None), *REGIONS.items()]:
+        here = everywhere if box is None else (
+            (lat >= box[0]) & (lat <= box[1]) & (lon >= box[2]) & (lon <= box[3]))
+        if not y[here].sum():
+            continue
+        print(f'   {region}')
+        for i, label in enumerate(['no-fly', 'quiet', 'fair', 'promising', 'prime']):
+            m = here & (band == i)
+            if m.any():
+                print(f'    {label:9s} {m.sum() / here.sum() * 100:5.1f}% of rows,'
+                      f' {int(y[m].sum()):4d} flights: promised {p[m].mean():.3f},'
+                      f' happened {y[m].mean():.3f}'
+                      f' ({y[m].mean() / y[here].mean():.2f}x its average)')
 
 
 df['blocked'] = (temp < 5) | (wind > 15) | (gust > 20)
 df['unseen'] = unseen_scores(df, tle.DAILY_BASE + tle.LEADUP_FEATS)
 probs = fit_calibration(df['unseen'].to_numpy(), df['target'])
 cal = {'scores': [float(s) for s in grid], 'probs': [round(float(p), 5) for p in probs]}
-report('daily', df, probs, float(df['target'].mean()))
+local = local_average(df, np.interp(df['unseen'], grid, probs))
+report('daily', df)
 
 # --- 7. HOURLY block (bead nf-k0o) -----------------------------------------
 # bandFor() is applied to hourly scores too, but until now flight_stats.json
@@ -232,7 +311,8 @@ probs_h = fit_calibration(dh['unseen'].to_numpy(), dh['target'])
 cal_h = {'scores': [float(x) for x in grid],
          'probs': [round(float(p), 5) for p in probs_h]}
 h_base = float(dh['target'].mean())
-report('hourly', dh, probs_h, h_base)
+local_h = local_average(dh, np.interp(dh['unseen'], grid, probs_h))
+report('hourly', dh)
 
 out = {
     'generated': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
@@ -241,6 +321,7 @@ out = {
     'quantile_steps': [round(float(q), 2) for q in qs],
     'quantiles': quantiles,
     'calibration': cal,
+    'local_average': local_block(local),
     # Sibling block for the hourly model. The app falls back to the daily
     # tables when this key is absent, so an older asset still works.
     'hourly': {
@@ -248,6 +329,7 @@ out = {
         'base_rate': round(h_base, 5),
         'quantiles': hourly_quantiles,
         'calibration': cal_h,
+        'local_average': local_block(local_h),
     },
 }
 with open(f"{REPO}/assets/flight_stats.json", 'w') as f:

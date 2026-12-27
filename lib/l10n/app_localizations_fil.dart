@@ -292,6 +292,10 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
+  String get honestyLocal =>
+      'Inihahambing ng rating ang araw na ito sa karaniwang araw sa inyong lugar.';
+
+  @override
   String honestyScore(String score) {
     return 'Raw na score ng model: $score (bahagi ng forest na bumoto ng \"lipad\" - hindi ito probabilidad).';
   }

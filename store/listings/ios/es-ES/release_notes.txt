@@ -1,4 +1,4 @@
 Novedad: el mapa se puede acercar un nivel más y muestra los nombres de localidades pequeñas.
-Mejorado: los niveles «Prometedor» y «Óptimo» son más estrictos y se ajustan mejor a los vuelos reportados, así que los verás con menos frecuencia.
+Mejorado: los niveles ahora comparan cada día con la media de tu zona, y «Prometedor» y «Óptimo» se ajustan mejor a los vuelos reportados.
 Corregido: algunos vuelos reportados cerca de ti no se notificaban y otros se notificaban dos veces.
 Mejorado: las actualizaciones en segundo plano son más fiables y se ha corregido un cierre inesperado poco frecuente.
