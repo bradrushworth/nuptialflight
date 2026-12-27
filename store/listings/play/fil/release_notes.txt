@@ -1,2 +1,4 @@
+Bago: mas mailalapit nang isang antas ang mapa at makikita ang pangalan ng mas maliliit na bayan.
+Pinahusay: mas mahigpit na ang mga rating na Promising at Prime at mas tugma sa mga naiulat na lipad, kaya mas madalang mo na itong makikita.
 Inayos: hindi nag-aabiso ang app sa ilang lipad na naiulat malapit sa iyo, at dalawang beses itong nag-aabiso sa iba.
 Pinahusay: mas maaasahan na ang mga update sa background, at naayos ang isang bihirang pag-crash.

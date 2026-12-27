@@ -1,2 +1,4 @@
+Yeni: harita bir kademe daha yakınlaştırılabiliyor ve küçük yerleşimlerin adlarını gösteriyor.
+İyileştirildi: "Umut verici" ve "Mükemmel" dereceleri daha katı ve bildirilen uçuşlarla daha iyi örtüşüyor; bu yüzden daha seyrek göreceksiniz.
 Düzeltildi: yakınınızda bildirilen bazı uçuşlar için bildirim gelmiyordu, bazıları içinse iki kez geliyordu.
 İyileştirildi: arka plan güncellemeleri daha güvenilir ve nadir görülen bir çökme giderildi.
