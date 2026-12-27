@@ -44,6 +44,22 @@ class _MapPageState extends State<MapPage> {
   WeatherFetcher _weatherFetcher = WeatherFetcher();
   MapController _mapController = MapController();
   final double defaultZoom = 3;
+
+  /// Deepest zoom the user can reach. A compromise: close enough to tell which
+  /// town a report is near, too far out to point at a reporter's house, and it
+  /// bounds how many tiles the map server has to cache.
+  static const double _maxZoom = 10;
+
+  /// From this zoom the base map is OpenStreetMap rather than the MapTiler
+  /// backdrop, which does not name a town the size of Dungog until zoom 12.
+  /// OpenStreetMap names it at 9, so nobody has to zoom in further to see
+  /// which town a report is near.
+  static const int _placeNamesZoom = 9;
+
+  /// Deepest zoom the weather overlays are fetched at. The weather data is far
+  /// coarser than the base map, so beyond this the same tiles are scaled up
+  /// rather than fetching four times as many that show nothing new.
+  static const int _weatherMaxNativeZoom = 9;
   List<Marker> _markers = <Marker>[];
   Memory? _memory;
 
@@ -79,6 +95,15 @@ class _MapPageState extends State<MapPage> {
   static const double _tempOpacity = _weatherOpacity * _tempWeight;
   static const double _windOpacity = _weatherOpacity * _windWeight;
   static const double _cloudOpacity = _weatherOpacity * _cloudWeight;
+
+  // The weather overlays carry meaning in red and teal, so the base map under
+  // them must stay grey (Rec. 709 luma).
+  static const ColorFilter _greyscaleFilter = ColorFilter.matrix(<double>[
+    0.2126, 0.7152, 0.0722, 0, 0, // R
+    0.2126, 0.7152, 0.0722, 0, 0, // G
+    0.2126, 0.7152, 0.0722, 0, 0, // B
+    0, 0, 0, 1, 0, // A
+  ]);
 
   // Clouds: the retrained model finds overcast conditions WEAKLY FAVOURABLE,
   // so tint them faint BLUE-GREEN/teal (not red) and keep the intensity low to
@@ -206,7 +231,7 @@ class _MapPageState extends State<MapPage> {
           initialCenter: _weatherFetcher.getLocation(),
           initialZoom: defaultZoom,
           minZoom: 2,
-          maxZoom: 9,
+          maxZoom: _maxZoom,
           // Match MapTiler backdrop charcoal so unloaded tiles aren't stark black.
           backgroundColor: const Color(0xFF2A2A2A),
 
@@ -235,11 +260,27 @@ class _MapPageState extends State<MapPage> {
 
             minZoom: 0,
             maxZoom: 20,
+            // Past here the place-name layer covers this one. It stays, scaled
+            // up, so there is a map to look at while those tiles load.
+            maxNativeZoom: _placeNamesZoom - 1,
             // Instant show avoids fade animations fighting pan/zoom.
             tileDisplay: const TileDisplay.instantaneous(),
             // Slightly tighter than defaults (keep=2, pan=1) to cut retained tiles.
             keepBuffer: 1,
             panBuffer: 0,
+          ),
+
+          ColorFiltered(
+            colorFilter: _greyscaleFilter,
+            child: TileLayer(
+              urlTemplate:
+                  'https://maps.bitbot.com.au/tiles/1.0.0/osm/EPSG3857/{z}/{x}/{y}.png',
+              userAgentPackageName: 'au.com.bitbot.nuptialflight',
+              minZoom: _placeNamesZoom.toDouble(),
+              tileDisplay: const TileDisplay.instantaneous(),
+              keepBuffer: 1,
+              panBuffer: 0,
+            ),
           ),
 
           // Weather tiles are RGBA with partial alpha. Matrices must keep
@@ -292,6 +333,7 @@ class _MapPageState extends State<MapPage> {
         userAgentPackageName: 'au.com.bitbot.nuptialflight',
         minZoom: 0,
         maxZoom: 19,
+        maxNativeZoom: _weatherMaxNativeZoom,
         tileDisplay: const TileDisplay.instantaneous(),
         // Weather overlays can lag the camera a bit; prefer fewer tile churn events.
         tileUpdateTransformer: tileUpdateTransformer,

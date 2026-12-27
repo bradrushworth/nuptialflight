@@ -20,3 +20,16 @@ Rules of thumb encoded in the matrices — read before "fixing" the colours:
   keep it below the red channel or it dominates the map.
 - Clouds render faint teal (overcast is weakly favourable); wind renders
   red only (calm has no signal to paint).
+
+## Base map and zoom limit
+
+The map stops at zoom 10. That limit is a compromise between showing which
+town a report is near, protecting where reporters live, and the number of
+tiles the map server caches. Do not raise it to make place names readable:
+
+- Up to zoom 8 the base map is the MapTiler `backdrop` layer.
+- At 9 and 10 it is the map server's `osm` layer, turned grey so it does not
+  compete with the red and teal overlays. `backdrop` does not name a town the
+  size of Dungog NSW until zoom 12; `osm` names it at 9.
+- The weather overlays are fetched no deeper than zoom 9 and scaled up at 10,
+  because the weather data has no finer detail to show.
