@@ -104,14 +104,6 @@ void main() {
       }
     });
 
-    test('minBand caps an hour at its day', () {
-      expect(minBand(FlightBand.prime, FlightBand.quiet), FlightBand.quiet);
-      expect(minBand(FlightBand.quiet, FlightBand.prime), FlightBand.quiet);
-      expect(minBand(FlightBand.noFly, FlightBand.promising), FlightBand.noFly);
-      expect(minBand(FlightBand.promising, FlightBand.promising),
-          FlightBand.promising);
-    });
-
     test('labels are complete', () {
       for (final band in FlightBand.values) {
         expect(bandLabel(band), isNotEmpty);
@@ -223,6 +215,22 @@ void main() {
       // been conflated.
       expect(bandForHourly(0.56, -32.4, 151.8), FlightBand.prime);
       expect(bandFor(0.56, -32.4, 151.8), FlightBand.promising);
+    });
+
+    test('a downpour never rates above Fair', () {
+      FlightIndex.loadFromString(
+          File('assets/flight_stats.json').readAsStringSync());
+      FlightBand at(double score, num? rain) =>
+          bandForHourly(score, -32.4, 151.8, rainMm: rain);
+      expect(at(0.60, null), FlightBand.prime);
+      expect(at(0.60, 0), FlightBand.prime);
+      // Ordinary rain does not stop flights in the reports, so it is ignored.
+      expect(at(0.60, 2.4), FlightBand.prime);
+      expect(at(0.60, 2.5), FlightBand.watchful);
+      expect(at(0.60, 20), FlightBand.watchful);
+      // It only ever lowers a rating.
+      expect(at(0.20, 20), FlightBand.quiet);
+      expect(at(0.01, 20), FlightBand.noFly);
     });
 
     test('hourly ladder is monotone and respects its own base rate', () {

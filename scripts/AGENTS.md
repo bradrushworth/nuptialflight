@@ -67,8 +67,8 @@ Current shipped numbers (grouped CV, holdout in parentheses):
 | daily 28f | 0.660 ±0.015 (0.639) | 0.147 (0.097) |
 | hourly 22f | 0.671 ±0.012 (0.666) | 0.149 (0.102) |
 
-The **hourly model is the stronger of the two** — do not assume otherwise
-when reasoning about the UI's `minBand` cap (see
+The **hourly model is the stronger of the two**, which is one reason the app
+no longer limits an hour by its day (see
 [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) §4).
 
 ## Label leakage — the trap in this dataset

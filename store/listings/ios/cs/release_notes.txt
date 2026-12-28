@@ -1,4 +1,4 @@
 Novinka: mapu lze přiblížit o jednu úroveň více a zobrazí názvy menších obcí.
 Vylepšeno: hodnocení nyní porovnává každý den s průměrem ve vašem okolí a stupně „Nadějné“ a „Vynikající“ lépe odpovídají nahlášeným letům.
 Opraveno: na některé lety nahlášené ve vašem okolí aplikace neupozornila a na jiné upozornila dvakrát.
-Vylepšeno: aktualizace na pozadí jsou spolehlivější a je opraven vzácný pád aplikace.
+Vylepšeno: hodinový graf ukazuje více příznivých hodin a aktualizace na pozadí jsou spolehlivější.

@@ -310,6 +310,8 @@ Two things worth noting:
 
 ### What this does NOT change
 
+(Superseded: the cap was measured and removed in Part 10.)
+
 `minBand()` still caps each hour at its day's band. That cap survives because
 the **hourly model has no rain or cloud feature at all** — it cannot see a
 downpour, so an uncapped hourly band could show green bars in the rain.
@@ -665,6 +667,67 @@ of rows, flights, and rate against that region's own average:
 - Hours are still capped at their day's band, so the hourly chart shows far
   fewer Promising hours than the hourly model alone would. In Australia that is
   about 2% of hours instead of 8%, and the uncapped ones ran 2.5x the average.
-  The cap stays because the hourly model cannot see rain or cloud.
+  The cap was removed the next day; see Part 10.
 - "1 in N" and the band can now look at odds with each other across places. The
   odds are the absolute answer, the band the local one.
+
+## Part 10 — the day cap on hours, tested and removed (2026-12-28)
+
+Each hourly bar used to be capped at its day's band, because the hourly model
+has no rain or cloud feature and "cannot see a downpour". Nobody had measured
+whether that mattered. It does not.
+
+All rates below are against the region's own average, with scores from forests
+that had not seen the row. "Later" is 2026-08-30 on.
+
+**Rain in the hour does not spoil an hour the model likes.** Hours rated
+Promising or better, by the rain forecast for that hour:
+
+| | rows | flights | rate |
+|---|---|---|---|
+| no rain | 28,806 | 2,773 | 2.17x |
+| under 0.5 mm | 2,487 | 264 | 2.14x |
+| 0.5 to 1.5 mm | 1,204 | 146 | 2.25x |
+| 1.5 mm or more | 455 | 50 | 2.04x |
+
+Cloud is the same: 2.06x under clear skies, 2.33x when overcast.
+
+**Giving the model rain and cloud does not improve it.** Same recipe and
+folds, two seeds:
+
+| hourly model | CV AUC / AP | later AUC / AP |
+|---|---|---|
+| shipped features | 0.6725 / 0.138 | 0.647 / 0.098 |
+| + hour's pop, cloud, rain | 0.6731 / 0.138 | 0.647 / 0.095 |
+| + those and the day's | 0.6724 / 0.138 | 0.647 / 0.094 |
+
+**The cap hid good hours.** The 14,919 hours it held below Promising ran 1.96x
+the average (later rows only: 1,388 hours, 2.37x). As a ranking, hour alone
+against hour capped by day was 0.670 / 0.668 AUC before and 0.645 / 0.633
+later. It also held hours after midnight to today's band, not tomorrow's.
+
+### What changed
+
+`minBand()` is gone and an hour is rated on its own. An hour with 2.5 mm of
+rain or more is at most Fair. The data does NOT support that rule (31 flights
+in 213 such hours is a high rate); it is there because a green bar in heavy
+rain would not be believed, and it touches 0.6% of the good hours. The same
+hours are left out of the "best window", which now also reads the hourly
+percentile table instead of the daily one.
+
+| Promising or better, later rows | hours: capped / now | flights caught: capped / now |
+|---|---|---|
+| everywhere | 5.4% / 10.8% | 13% / 24% |
+| Australia + NZ | 2.2% / 8.6% | 5% / 21% |
+
+A 24-hour chart, with hours and months weighted evenly, averages 2.1 such hours
+instead of 1.1 (Australia + NZ 1.3 instead of 0.3).
+
+### Limits
+
+- The rows are the hour people opened the app, with the weather as it was then.
+  Bars further ahead rest on a forecast, which is less certain.
+- A report is not always filed while the ants fly, so a flight between showers
+  can carry a rainy hour. That may be why rain looks harmless.
+- A Quiet day can now show a Promising hour. That is rare (under 5% of
+  Promising hours) and those hours ran about 2x the average too.

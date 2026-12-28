@@ -71,13 +71,12 @@ Two facts that surprise people:
   before that, in which case everything hourly degrades to the daily tables
   rather than throwing.
 
-- **Hourly bars are still capped at the day's band via `minBand()`**, because
-  **the hourly model has no rain or cloud feature** — it cannot see
-  precipitation at all. The cap is *not* justified by the daily model being
-  more accurate; it isn't. Honest-protocol AUC is 0.671/0.666 (hourly) vs
-  0.660/0.639 (daily). See `minBand`'s doc comment and
+- **Hourly bars are NOT capped at the day's band** (they were until 2.29.11).
+  The hourly model cannot see rain or cloud, but measured on past reports that
+  costs nothing, and the cap hid half of the good hours. Only a downpour
+  (`isDownpour()`, 2.5 mm in the hour) limits an hour, to Fair. See
   [docs/model_training_findings.md](../../docs/model_training_findings.md)
-  Parts 5-6 before changing it.
+  Part 10 before bringing a cap back.
 
 ## Reporting client (`report_api.dart`)
 

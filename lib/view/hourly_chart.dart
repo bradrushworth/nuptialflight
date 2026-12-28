@@ -16,8 +16,7 @@ class HourlyPoint {
   /// Raw model score as 0..100 (drives bar height / intra-day shape).
   final int percentage;
 
-  /// Flight Index band (drives colour; percentile-based, so an unusually
-  /// good hour for the season reads green even at a modest raw score).
+  /// Flight Index band (drives colour), from [bandForHourly].
   final FlightBand band;
 }
 
@@ -27,9 +26,9 @@ class HourlyPoint {
 ///
 /// Bar colour comes straight from [bandColors], the same source the pills and
 /// the week list use, so the three always agree. It must NOT collapse bands
-/// into a shared neutral: hours are capped at the day's band (see main.dart),
-/// and since the 2026-08 recalibration ~70% of days are [FlightBand.quiet] —
-/// folding quiet into the noFly grey left the whole chart one flat grey block.
+/// into a shared neutral: since the 2026-08 recalibration most hours are
+/// [FlightBand.quiet], and folding quiet into the noFly grey left the whole
+/// chart one flat grey block.
 class HourlyChart extends StatelessWidget {
   const HourlyChart({
     Key? key,

@@ -165,33 +165,29 @@ Four places must move together, or none of them:
 Never hand-edit `assets/*_model.json` — regenerate via
 `scripts/export_leadup_models.py`.
 
-### The daily/hourly asymmetry — read before touching `minBand`
+### Hours are rated on their own, not limited by their day
 
-The hourly bars are capped at the day's band. It is tempting to read that as
-"the daily model is the authoritative one". **It is not.** Under the honest
-evaluation protocol (grouped CV by install + dedup + temporal holdout) the
-hourly model is the *better* of the two:
+Under the honest evaluation protocol (grouped CV by install + dedup +
+temporal holdout) the hourly model is the *better* of the two:
 
 | Model | AUC (CV) | AUC (holdout) | AP (CV) | AP (holdout) |
 |---|---|---|---|---|
 | daily 28f | 0.660 | 0.639 | 0.147 | 0.097 |
 | **hourly 22f** | **0.671** | **0.666** | **0.149** | **0.102** |
 
-The cap earns its place because of the hourly model's **feature set**, not
-its accuracy: **it has no rain and no cloud feature at all.** It cannot see
-that it is pouring. The daily model carries `pop`, `cloud`, `rainMm` and
-`popNext1/2`. Capping stops a downpour reading as a promising afternoon.
+Until 2.29.11 each hourly bar was capped at its day's band (`minBand()`),
+because the hourly model has **no rain and no cloud feature**. That reason was
+tested and did not hold: hours the model likes see about 2.2x the local
+average of reports whether it is dry or raining, and adding rain and cloud to
+the model did not improve it. The cap hid half of the good hours, and rated
+tomorrow's hours against today. See `docs/model_training_findings.md` Part 10.
 
-A second reason applied until 2026-09-05: `flight_stats.json` held only a
-daily-fitted calibration and quantile table, yet `bandFor()` was applied to
-hourly scores too — so an hourly 0.55 was banded against thresholds that
-describe daily scores. That is now fixed. The stats asset carries a sibling
-`hourly` block and hourly scores go through `bandForHourly()`. On the
-2026-09-05 fit the two ladders genuinely differ: Prime opens at raw **0.70
-hourly vs 0.76 daily**.
+What remains is one common-sense rule: an hour with 2.5 mm of rain or more
+(`isDownpour()`) never rates above Fair, and the "best window" avoids it.
 
-Giving the hourly model rain/cloud features is what would let the cap itself
-be revisited. Until then, keep it.
+Daily and hourly scores still need their own tables. The stats asset carries a
+sibling `hourly` block, and hourly scores go through `bandForHourly()`, never
+`bandFor()`: the two models score different distributions.
 
 ---
 
