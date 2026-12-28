@@ -1,4 +1,4 @@
 New: zoom in one level closer on the map, with the names of smaller towns.
 Improved: ratings now compare each day with the average for your area, and Promising and Prime better match when flights are reported.
 Fixed: some flights reported near you were never announced, and some were announced twice.
-Improved: background updates are more reliable, and a rare crash is fixed.
+Improved: the hourly chart shows more of the good hours, and background updates are more reliable.

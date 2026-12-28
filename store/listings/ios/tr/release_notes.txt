@@ -1,4 +1,4 @@
 Yeni: harita bir kademe daha yakınlaştırılabiliyor ve küçük yerleşimlerin adlarını gösteriyor.
 İyileştirildi: dereceler artık her günü bölgenizdeki ortalamayla karşılaştırıyor; "Umut verici" ve "Mükemmel" bildirilen uçuşlarla daha iyi örtüşüyor.
 Düzeltildi: yakınınızda bildirilen bazı uçuşlar için bildirim gelmiyordu, bazıları içinse iki kez geliyordu.
-İyileştirildi: arka plan güncellemeleri daha güvenilir ve nadir görülen bir çökme giderildi.
+İyileştirildi: saatlik grafik iyi saatlerin daha fazlasını gösteriyor ve arka plan güncellemeleri daha güvenilir.

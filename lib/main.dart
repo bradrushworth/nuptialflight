@@ -542,6 +542,7 @@ class _MyHomePageState extends State<MyHomePage> {
     int bestStart = 0;
     double bestAvg = -1;
     for (int i = 0; i + 3 <= n; i++) {
+      if (hourly.skip(i).take(3).any((h) => isDownpour(h.rain?.d1h))) continue;
       final double avg =
           (_hourlyPercentage[i] + _hourlyPercentage[i + 1] + _hourlyPercentage[i + 2]) / 3.0;
       if (avg > bestAvg) {
@@ -552,7 +553,7 @@ class _MyHomePageState extends State<MyHomePage> {
     // Only surface a window when it is at least "promising" for the season.
     final int month = _monthOfDt(hourly[bestStart].dt!);
     final double pct =
-        FlightIndex().percentile(bestAvg / 100.0, _weather!.lat ?? 0, month);
+        FlightIndex().percentileHourly(bestAvg / 100.0, _weather!.lat ?? 0, month);
     if (pct < 70) return null;
     String fmt(int dt) => DateFormat.j(_localeTag)
         .format(DateTime.fromMillisecondsSinceEpoch((dt + offset) * 1000, isUtc: true))
@@ -1034,19 +1035,16 @@ class _MyHomePageState extends State<MyHomePage> {
                 // Hourly scores are banded with bandForHourly(), against the
                 // hourly-fitted calibration in flight_stats.json — NOT the
                 // daily one (they describe different distributions). Each hour
-                // is still capped at the day's band via minBand(), because the
-                // hourly model has no rain or cloud feature and so cannot see
-                // a downpour. That cap is not about the daily model being
-                // better — it scores lower.
+                // stands on its own: a Fair day can hold a Promising evening,
+                // and the later bars belong to tomorrow anyway.
                 points: [
                   for (int i = 0; i < hourlyCount; i++)
                     HourlyPoint(
                       hourly[i].dt!,
                       _hourlyPercentage[i],
-                      minBand(
-                          bandForHourly(
-                              _hourlyScore[i], weather.lat, weather.lon),
-                          _dailyBandAt(0)),
+                      bandForHourly(
+                          _hourlyScore[i], weather.lat, weather.lon,
+                          rainMm: hourly[i].rain?.d1h),
                     ),
                 ],
                 timezoneOffsetSeconds: weather.timezoneOffset ?? 0,

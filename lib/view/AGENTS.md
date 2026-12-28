@@ -20,9 +20,8 @@ widgets receive plain values from `main.dart` and render them.
 **All band colour comes from `bandColors()` in `verdict.dart`.** Do not
 special-case a band inside a widget. That exact mistake caused a shipped
 regression: `hourly_chart.dart` folded `quiet` into the same neutral grey as
-`noFly`, and because ~70% of days are `quiet` *and* hourly bars are capped at
-the day's band, the whole chart rendered as one flat grey block most of the
-time.
+`noFly`, and because `quiet` is the most common rating, the whole chart
+rendered as one flat grey block most of the time.
 
 Two rules follow:
 

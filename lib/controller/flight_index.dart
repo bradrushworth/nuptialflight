@@ -234,12 +234,29 @@ FlightBand bandFor(double score, num? lat, num? lon) {
 /// hourly score against daily-fitted thresholds and is simply wrong, though
 /// it degrades to exactly that when the shipped stats asset predates the
 /// hourly fit (see [FlightIndex.hasHourlyStats]).
-FlightBand bandForHourly(double score, num? lat, num? lon) {
+///
+/// An hour is rated on its own, NOT limited by its day. Until 2.29.11 it was
+/// capped at the day's band, because the hourly model has no rain or cloud
+/// feature. Measured on past reports, that hid half of the good hours for
+/// nothing: hours the model likes see flights at about 2.2x the local average
+/// whether it is dry or raining, and giving the model rain and cloud did not
+/// improve it (docs/model_training_findings.md Part 10).
+///
+/// [rainMm] is the rain forecast for that hour. A downpour never rates above
+/// Fair. That is common sense rather than a measured effect: past reports are
+/// too few to show one, and a green bar in heavy rain would not be believed.
+FlightBand bandForHourly(double score, num? lat, num? lon, {num? rainMm}) {
   if (score <= 0.011) return FlightBand.noFly;
   final FlightIndex fi = FlightIndex();
-  return _bandFrom(
+  final FlightBand band = _bandFrom(
       fi.calibratedProbabilityHourly(score), fi.localAverageHourly(lat, lon));
+  return isDownpour(rainMm) && band.index > FlightBand.watchful.index
+      ? FlightBand.watchful
+      : band;
 }
+
+/// Moderate rain or heavier (2.5 mm in the hour, the usual met-office line).
+bool isDownpour(num? rainMm) => (rainMm ?? 0) >= 2.5;
 
 FlightBand _bandFrom(double p, double average) {
   if (p < average) return FlightBand.quiet;
@@ -247,32 +264,6 @@ FlightBand _bandFrom(double p, double average) {
   if (p < primeMultiple * average) return FlightBand.promising;
   return FlightBand.prime;
 }
-
-/// The lower (least promising) of two bands — used to cap an hour's band at
-/// its day's band, so intra-day bars can't out-promise the day they sit in.
-///
-/// IMPORTANT — the cap is NOT justified by the daily model being better.
-/// It isn't. Under the honest protocol (grouped CV by install + dedup +
-/// temporal holdout, docs/model_training_findings.md Part 5) the shipped
-/// hourly model beats the shipped daily one on every metric:
-///
-///   daily 28f   AUC 0.660 (holdout 0.639)   AP 0.147 (holdout 0.097)
-///   hourly 22f  AUC 0.671 (holdout 0.666)   AP 0.149 (holdout 0.102)
-///
-/// The reason the cap still earns its place is the hourly model's FEATURE
-/// SET, not its accuracy: it has NO rain and NO cloud feature (see
-/// `nuptialHourlyPercentageModel` — 22 features, none of them precipitation).
-/// It literally cannot see that it is pouring. The daily model carries pop,
-/// cloud, rainMm and popNext1/2, so capping at the day stops a downpour
-/// reading as a promising afternoon.
-///
-/// A second reason applied until 2026-09-05: `flight_stats.json` held only a
-/// daily-fitted calibration, so [bandFor] banded hourly scores against daily
-/// thresholds. That is fixed — hourly scores now go through [bandForHourly]
-/// against an hourly-fitted table (bead nf-k0o). Giving the hourly model
-/// rain/cloud features is what would let the cap itself be revisited.
-FlightBand minBand(FlightBand a, FlightBand b) =>
-    a.index <= b.index ? a : b;
 
 String bandLabel(FlightBand band) {
   switch (band) {
