@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb, visibleForTest
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_google_maps_webservices/places.dart';
-import 'package:home_widget/home_widget.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
+import 'package:nuptialflight/controller/saved_place.dart';
 import 'package:nuptialflight/responses/onecall_response.dart';
 import 'package:nuptialflight/responses/reverse_geocoding_response.dart';
 import 'package:nuptialflight/responses/served_stale.dart';
@@ -63,6 +63,18 @@ class WeatherFetcher {
   late bool _debugWebLocation;
   double? _lat;
   double? _lon;
+
+  /// Whether the phone has told any fetcher where it is since the app started.
+  /// While it has, looking at another place must not move the saved position:
+  /// that made the alerts and the widget follow the last search. Without it
+  /// (permission refused, location off) the place the user picks is the only
+  /// one the background work can use.
+  static bool get deviceLocated => _deviceLocated;
+  static bool _deviceLocated = false;
+
+  /// Whether this fetcher's location is the saved position, and so the one
+  /// whose name the alerts should use.
+  bool _isSavedPosition = false;
   final http.Client? _httpClient;
   final Duration _requestTimeout;
 
@@ -136,14 +148,9 @@ class WeatherFetcher {
           position = await Geolocator.getLastKnownPosition();
         }
         if (position != null) {
-          if (!kIsWeb) {
-            try {
-              await HomeWidget.saveWidgetData<double>('last_latitude', position.latitude);
-              await HomeWidget.saveWidgetData<double>('last_longitude', position.longitude);
-            } catch (e) {
-              print("Failed to save location to HomeWidget: $e");
-            }
-          }
+          _deviceLocated = true;
+          _isSavedPosition = true;
+          await savePosition(position.latitude, position.longitude);
           if (_lat == null ||
               _lon == null ||
               _lat!.toStringAsFixed(2) !=
@@ -192,52 +199,39 @@ class WeatherFetcher {
     return LatLng(_lat!, _lon!);
   }
 
-  /// Sets the location from a raw [LatLng] (e.g. a long-press on the map page)
-  /// and caches it to the home widget.
-  void setLocation(LatLng latLng) {
-    _lat = latLng.latitude;
-    _lon = latLng.longitude;
-    print('setLocation: _lat=$_lat _lon=$_lon');
-    if (!kIsWeb) {
-      try {
-        HomeWidget.saveWidgetData<double>('last_latitude', _lat!);
-        HomeWidget.saveWidgetData<double>('last_longitude', _lon!);
-      } catch (e) {
-        print("Failed to save location to HomeWidget: $e");
-      }
-    }
+  /// Sets the location to a place the user chose on the map (long-press).
+  void setLocation(LatLng latLng) =>
+      _setChosenLocation(latLng.latitude, latLng.longitude);
+
+  /// Sets the location to a place the user picked from the search dialog.
+  void setLocationPlace(PlacesDetailsResponse detail) {
+    final location = detail.result.geometry!.location;
+    _setChosenLocation(location.lat, location.lng);
   }
 
-  /// Sets the location from a resolved [Position] and caches it to the home widget.
+  void _setChosenLocation(double latitude, double longitude) {
+    _lat = latitude;
+    _lon = longitude;
+    print('setLocation: _lat=$_lat _lon=$_lon');
+    _isSavedPosition = !_deviceLocated;
+    if (_isSavedPosition) unawaited(savePosition(latitude, longitude));
+  }
+
+  /// Sets the location to a [Position] the caller has already resolved.
   void setPosition(Position position) {
     _lat = position.latitude;
     _lon = position.longitude;
     print('setLocation: _lat=$_lat _lon=$_lon');
-    if (!kIsWeb) {
-      try {
-        HomeWidget.saveWidgetData<double>('last_latitude', _lat!);
-        HomeWidget.saveWidgetData<double>('last_longitude', _lon!);
-      } catch (e) {
-        print("Failed to save location to HomeWidget: $e");
-      }
-    }
   }
 
-  /// Sets the location from a Google Places autocomplete result and caches it to
-  /// the home widget (used when the user picks a place from the search dialog).
-  void setLocationPlace(PlacesDetailsResponse detail) {
-    _lat = detail.result.geometry!.location.lat;
-    _lon = detail.result.geometry!.location.lng;
-    print('setLocation: _lat=$_lat _lon=$_lon');
-    if (!kIsWeb) {
-      try {
-        HomeWidget.saveWidgetData<double>('last_latitude', _lat!);
-        HomeWidget.saveWidgetData<double>('last_longitude', _lon!);
-      } catch (e) {
-        print("Failed to save location to HomeWidget: $e");
-      }
-    }
+  /// Remembers [name] for the alerts, if this fetcher's location is the one
+  /// they use.
+  Future<void> rememberPlaceName(String name) async {
+    if (_isSavedPosition) await savePlaceName(name, _lat!, _lon!);
   }
+
+  @visibleForTesting
+  static set deviceLocated(bool value) => _deviceLocated = value;
 
   // --- OpenWeatherMap response caching (shared_preferences) ---
   // Cuts paid OWM API calls: repeat launches and the 15-min background

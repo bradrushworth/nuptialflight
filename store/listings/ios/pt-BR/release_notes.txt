@@ -1,4 +1,4 @@
-Novo: o mapa pode ser ampliado mais um nível e mostra os nomes de cidades menores.
-Melhorado: os níveis agora comparam cada dia com a média da sua região, e "Promissor" e "Excelente" correspondem melhor aos voos relatados.
-Corrigido: alguns voos relatados perto de você não eram notificados, e outros eram notificados duas vezes.
-Melhorado: o gráfico por hora mostra mais das horas boas, e as atualizações em segundo plano estão mais confiáveis.
+Corrigido: depois de uma viagem, o app passa para sua nova localização assim que é aberto, assim como os alertas e o widget.
+Melhorado: os alertas de voo informam a partir de qual lugar a distância é medida e só incluem voos em até 150 km.
+Corrigido: buscar outro lugar não muda mais o local dos seus alertas.
+Melhorado: menos uso de dados e bateria em segundo plano.

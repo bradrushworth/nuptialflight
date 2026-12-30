@@ -17,6 +17,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'controller/report_api.dart';
 import 'controller/app_language.dart';
 import 'controller/flight_index.dart';
+import 'controller/foreground_refresh.dart';
 import 'controller/geo.dart';
 import 'controller/nuptials.dart';
 import 'controller/scoring.dart';
@@ -148,8 +149,10 @@ class _MyHomePageState extends State<MyHomePage> {
   OneCallResponse? _leadUp;
   bool loaded = false;
   String? errorMessage;
-  // Refreshes the location + weather every hour while the app is open.
-  Timer? _everyHour;
+  // Refreshes the location + weather every hour while the page is on screen,
+  // and when the user comes back to it after an hour or from another place.
+  late final ForegroundRefresh _refresh;
+  late final AppLifecycleListener _lifecycle;
 
   // Rolling 48-slot hourly score list, 0..1 (the API can return fewer
   // entries; _updateWeather zero-fills the tail so the length is always safe).
@@ -166,14 +169,44 @@ class _MyHomePageState extends State<MyHomePage> {
     this.fixedLocation = widget.fixedLocation;
     this.weatherFetcher = widget.weatherFetcher;
     createMenu();
-    widgetInitState(_loadData);
-    _loadData(); // This will load data every time app is opened
+    _refresh = ForegroundRefresh(
+      interval: const Duration(hours: 1),
+      refresh: () async {
+        debugPrint('Periodic state refresh...');
+        await _getLocation(true);
+        return errorMessage == null;
+      },
+      hasMoved: _hasMoved,
+    );
+    _lifecycle = AppLifecycleListener(
+      onHide: _refresh.hide,
+      onShow: () => unawaited(_refresh.show()),
+    );
+    widgetInitState(_refresh.show);
+    _loadData();
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _refresh.dispose();
     super.dispose();
-    _everyHour?.cancel();
+  }
+
+  /// Whether the phone is somewhere else than the page shows. Never throws:
+  /// not knowing leaves the page as it is.
+  Future<bool> _hasMoved() async {
+    // A browser is only asked for its location when the page loads, and nobody
+    // who refused location access is asked again just for coming back.
+    if (fixedLocation || kIsWeb || !WeatherFetcher.deviceLocated) return false;
+    try {
+      await weatherFetcher.findLocation(false);
+      return hasMovedFrom(
+          _weather?.lat, _weather?.lon, weatherFetcher.getLocation());
+    } catch (e) {
+      debugPrint('_hasMoved: $e');
+      return false;
+    }
   }
 
   /// Builds the overflow-menu entries (links + report issue). Location search
@@ -257,10 +290,7 @@ class _MyHomePageState extends State<MyHomePage> {
     // location" until the app was restarted. Asking for notifications second
     // is also the better sell — by then the forecast is on screen.
     await _getLocation(false);
-    _everyHour = Timer.periodic(Duration(hours: 1), (Timer t) {
-      debugPrint('Periodic state refresh...');
-      _getLocation(true);
-    });
+    _refresh.loaded(ok: errorMessage == null);
 
     await _requestNotificationPermission();
   }
@@ -427,6 +457,7 @@ class _MyHomePageState extends State<MyHomePage> {
         _geocoding = "Unknown Location";
       } else {
         _geocoding = current.name;
+        unawaited(weatherFetcher.rememberPlaceName(current.name!));
       }
       debugPrint('_updateWeather: geocoding=$_geocoding');
 

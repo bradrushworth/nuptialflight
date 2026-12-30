@@ -1,4 +1,4 @@
-Nowość: mapę można przybliżyć o jeden poziom więcej i zobaczyć nazwy mniejszych miejscowości.
-Ulepszono: oceny porównują teraz każdy dzień ze średnią w Twojej okolicy, a „Obiecująco” i „Znakomicie” lepiej odpowiadają zgłaszanym lotom.
-Naprawiono: o niektórych lotach zgłoszonych w pobliżu aplikacja nie powiadamiała, a o innych powiadamiała dwa razy.
-Ulepszono: wykres godzinowy pokazuje więcej dobrych godzin, a aktualizacje w tle są bardziej niezawodne.
+Naprawiono: po podróży aplikacja przechodzi na nową lokalizację zaraz po otwarciu, tak samo powiadomienia i widżet.
+Ulepszono: powiadomienia o lotach podają, od którego miejsca liczona jest odległość, i dotyczą tylko lotów do 150 km.
+Naprawiono: wyszukanie innego miejsca nie zmienia już lokalizacji powiadomień.
+Ulepszono: mniejsze zużycie danych i baterii w tle.

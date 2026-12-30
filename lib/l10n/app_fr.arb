@@ -110,7 +110,9 @@
   "snackReportNotSaved": "Votre signalement n'a pas pu être enregistré. Veuillez réessayer plus tard.",
   "snackNearbyFlights": "{n, plural, =1{1 vol signalé à moins de 500 km ces dernières 24 h — voyez la carte !} other{{n} vols signalés à moins de 500 km ces dernières 24 h — voyez la carte !}}",
   "notifReportTitle": "Vol nuptial signalé près de chez vous !",
-  "notifReportBody": "{n} vols signalés au cours des {minutes} dernières minutes, le plus proche à {distance} km...",
+  "notifReportBody": "{n, plural, =1{1 vol signalé au cours des {minutes} dernières minutes, à {distance} km.} other{{n} vols signalés au cours des {minutes} dernières minutes, le plus proche à {distance} km.}}",
+  "notifReportBodyPlace": "{n, plural, =1{1 vol signalé au cours des {minutes} dernières minutes, à {distance} km de {place}.} other{{n} vols signalés au cours des {minutes} dernières minutes, le plus proche à {distance} km de {place}.}}",
+  "notifForPlace": "{place} : {text}",
   "notifPrimeTitle": "Conditions idéales pour les vols nuptiaux !",
   "notifPrimeBody": "Un jour rare pour votre saison - environ 1 jour sur {n} comme celui-ci voit des vols signalés."
 }

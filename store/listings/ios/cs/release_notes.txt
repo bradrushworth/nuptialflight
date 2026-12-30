@@ -1,4 +1,4 @@
-Novinka: mapu lze přiblížit o jednu úroveň více a zobrazí názvy menších obcí.
-Vylepšeno: hodnocení nyní porovnává každý den s průměrem ve vašem okolí a stupně „Nadějné“ a „Vynikající“ lépe odpovídají nahlášeným letům.
-Opraveno: na některé lety nahlášené ve vašem okolí aplikace neupozornila a na jiné upozornila dvakrát.
-Vylepšeno: hodinový graf ukazuje více příznivých hodin a aktualizace na pozadí jsou spolehlivější.
+Opraveno: po cestě se aplikace přepne na nové místo hned po otevření, a s ní i upozornění a widget.
+Vylepšeno: upozornění na lety uvádějí, od kterého místa se vzdálenost měří, a týkají se jen letů do 150 km.
+Opraveno: vyhledání jiného místa už nemění místo, pro které upozornění dostáváte.
+Vylepšeno: aplikace na pozadí spotřebuje méně dat a baterie.

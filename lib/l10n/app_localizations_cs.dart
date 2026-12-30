@@ -393,7 +393,37 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String notifReportBody(int n, int minutes, int distance) {
-    return 'Za posledních $minutes minut bylo nahlášeno $n letů, nejbližší $distance km daleko...';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Za posledních $minutes minut bylo nahlášeno $n letů, nejbližší $distance km daleko.',
+      few:
+          'Za posledních $minutes minut byly nahlášeny $n lety, nejbližší $distance km daleko.',
+      one:
+          'Za posledních $minutes minut byl nahlášen 1 let, $distance km daleko.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifReportBodyPlace(int n, int minutes, int distance, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Za posledních $minutes minut bylo nahlášeno $n letů, nejbližší $distance km od místa $place.',
+      few:
+          'Za posledních $minutes minut byly nahlášeny $n lety, nejbližší $distance km od místa $place.',
+      one:
+          'Za posledních $minutes minut byl nahlášen 1 let, $distance km od místa $place.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifForPlace(String place, String text) {
+    return '$place: $text';
   }
 
   @override

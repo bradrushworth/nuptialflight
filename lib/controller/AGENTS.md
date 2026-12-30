@@ -15,7 +15,9 @@ duplicate what lives here.
 | `services.dart` | Background fetch, notifications, widget/tile updates |
 | `report_api.dart` | Reporting facade (`ReportApi`, renamed from `ArangoSingleton` in nf-c83) and injectable scoped REST `ApiClient` |
 | `units.dart` | Metric/imperial display preference |
-| `geo.dart` | `syntheticPosition()` helper |
+| `geo.dart` | `syntheticPosition()` and `hasMovedFrom()` helpers |
+| `saved_place.dart` | Position and place name the background work uses |
+| `foreground_refresh.dart` | When the page on screen reloads |
 | `install_id.dart` | Anonymous per-install UUID |
 | `screenshots_*.dart`, `widgets_*.dart` | Conditional-import platform shims |
 
@@ -103,6 +105,26 @@ had no database access since 2.29.0.
   so a document that fails `_validRow` costs one marker, not the whole list.
 - **Nearby lookups send coordinates rounded to two decimals.** Do not put
   full GPS precision into a URL.
+
+## Where the alerts are for (`saved_place.dart`)
+
+The app only asks for while-in-use location, so in the background Android and
+iOS often give it no position. The background task then uses the one saved when
+the app was last open. Three rules follow:
+
+- **Only the phone's own location moves it.** A search or a map long-press
+  must not, unless the phone has never given a location (permission refused);
+  then the place the user picked is all there is.
+- **Alerts name the place** (`reportAlertBody`, `primeAlertBody`), because it
+  can be a town the user has left. The name is stored with its own coordinates
+  and dropped when it no longer fits the position.
+- **Coming back to the app looks the location up** (`ForegroundRefresh.show`).
+  The forecast reloads when the phone is over 5 km away (`movedMetres`) or the
+  page is an hour old. Nothing refreshes while the page is hidden: a plain
+  timer kept fetching paid weather and recording it all night.
+
+The nearby alert covers 150 km (`reportAlertRadiusKm`), although the API
+answers for 500 km. The measurements are in the comment on that constant.
 
 ## Paid API calls
 

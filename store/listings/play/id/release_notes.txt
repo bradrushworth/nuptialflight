@@ -1,4 +1,4 @@
-Baru: peta dapat diperbesar satu tingkat lagi dan menampilkan nama kota-kota kecil.
-Ditingkatkan: peringkat kini membandingkan setiap hari dengan rata-rata di daerah Anda, dan "Menjanjikan" serta "Prima" lebih sesuai dengan penerbangan yang dilaporkan.
-Diperbaiki: beberapa penerbangan yang dilaporkan di dekat Anda tidak diberitahukan, dan beberapa lainnya diberitahukan dua kali.
-Ditingkatkan: grafik per jam menampilkan lebih banyak jam yang baik, dan pembaruan di latar belakang lebih andal.
+Diperbaiki: setelah bepergian, aplikasi beralih ke lokasi baru begitu dibuka, begitu juga notifikasi dan widget.
+Ditingkatkan: notifikasi penerbangan menyebutkan dari tempat mana jaraknya diukur, dan hanya untuk penerbangan dalam 150 km.
+Diperbaiki: mencari tempat lain tidak lagi mengubah lokasi notifikasi Anda.
+Ditingkatkan: penggunaan data dan baterai di latar belakang lebih hemat.

@@ -1,4 +1,4 @@
-Neu: Die Karte lässt sich eine Stufe näher heranzoomen und zeigt die Namen kleinerer Orte.
-Verbessert: Die Stufen vergleichen jeden Tag nun mit dem Durchschnitt in Ihrer Gegend, und „Vielversprechend“ und „Erstklassig“ passen besser zu den gemeldeten Flügen.
-Behoben: Manche in Ihrer Nähe gemeldeten Flüge wurden nicht angekündigt, andere doppelt.
-Verbessert: Das Stundendiagramm zeigt mehr der guten Stunden, und Aktualisierungen im Hintergrund sind zuverlässiger.
+Behoben: Nach einer Reise wechselt die App beim Öffnen sofort zum neuen Standort, ebenso Benachrichtigungen und Widget.
+Verbessert: Flugmeldungen nennen den Ort, von dem aus gemessen wird, und gelten nur für Flüge im Umkreis von 150 km.
+Behoben: Die Suche nach einem anderen Ort ändert nicht mehr, wofür Sie benachrichtigt werden.
+Verbessert: weniger Daten- und Akkuverbrauch im Hintergrund.

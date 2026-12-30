@@ -137,6 +137,10 @@ tile). All of them derive from `bandFor()`/`bandLabel()`, so band changes
 propagate automatically — which also means a band-threshold change silently
 changes when users get notified.
 
+Background surfaces work from the position saved when the app was last open,
+so the notifications name the place. See "Where the alerts are for" in
+[lib/controller/AGENTS.md](../lib/controller/AGENTS.md).
+
 ---
 
 ## 4. The model contract (the thing that breaks silently)

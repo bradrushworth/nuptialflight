@@ -780,8 +780,20 @@ abstract class AppLocalizations {
   /// No description provided for @notifReportBody.
   ///
   /// In en, this message translates to:
-  /// **'There are {n} reported flights in the last {minutes} minutes with the nearest {distance} km away...'**
+  /// **'{n, plural, =1{1 flight was reported in the last {minutes} minutes, {distance} km away.} other{{n} flights were reported in the last {minutes} minutes, the nearest {distance} km away.}}'**
   String notifReportBody(int n, int minutes, int distance);
+
+  /// No description provided for @notifReportBodyPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 flight was reported in the last {minutes} minutes, {distance} km from {place}.} other{{n} flights were reported in the last {minutes} minutes, the nearest {distance} km from {place}.}}'**
+  String notifReportBodyPlace(int n, int minutes, int distance, String place);
+
+  /// No description provided for @notifForPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}: {text}'**
+  String notifForPlace(String place, String text);
 
   /// No description provided for @notifPrimeTitle.
   ///

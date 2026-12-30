@@ -1,4 +1,4 @@
-Yeni: harita bir kademe daha yakınlaştırılabiliyor ve küçük yerleşimlerin adlarını gösteriyor.
-İyileştirildi: dereceler artık her günü bölgenizdeki ortalamayla karşılaştırıyor; "Umut verici" ve "Mükemmel" bildirilen uçuşlarla daha iyi örtüşüyor.
-Düzeltildi: yakınınızda bildirilen bazı uçuşlar için bildirim gelmiyordu, bazıları içinse iki kez geliyordu.
-İyileştirildi: saatlik grafik iyi saatlerin daha fazlasını gösteriyor ve arka plan güncellemeleri daha güvenilir.
+Düzeltildi: seyahatten sonra uygulama, açtığınız anda yeni konumunuza geçiyor; bildirimler ve widget da öyle.
+İyileştirildi: uçuş bildirimleri mesafenin hangi yere göre ölçüldüğünü belirtiyor ve yalnızca 150 km içindeki uçuşları kapsıyor.
+Düzeltildi: başka bir yer aramak artık bildirimlerinizin konumunu değiştirmiyor.
+İyileştirildi: arka planda daha az veri ve pil kullanımı.

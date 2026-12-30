@@ -17,6 +17,7 @@ import 'report_api.dart';
 import 'flight_index.dart';
 import 'geo.dart';
 import 'nuptials.dart';
+import 'saved_place.dart';
 import 'scoring.dart';
 import 'weather_fetcher.dart';
 import 'widgets_mobile.dart';
@@ -65,6 +66,14 @@ bool shouldNotifyReports({required bool firstRun, required int numFlights}) =>
 /// [seenReportsKey] is what stops the same sighting being announced again.
 const reportWindowMinutes = 180;
 
+/// How near a sighting must be for the alert, in km. The API answers for
+/// 500 km, which suits the map but not an alert that says "local".
+///
+/// Measured on 8,012 reports up to December 2026: within three hours of a
+/// report, another one is about 3 times as likely as usual inside 150 km, 1.8
+/// times at 200 to 300 km, and 1.4 times at 400 to 500 km.
+const reportAlertRadiusKm = 150;
+
 /// Home-widget store key for the sightings this phone already knows about: a
 /// JSON object of report key to the time first seen (ms since epoch).
 const seenReportsKey = 'seen_report_keys';
@@ -81,7 +90,9 @@ Map<String, int>? decodeSeenReports(String? stored) {
 }
 
 /// One pass of the nearby-report alert: looks up recent sightings, calls
-/// [alert] for those this phone has not seen before, and records them.
+/// [alert] for those within [reportAlertRadiusKm] this phone has not seen
+/// before, and records them. Those further off are left unrecorded, so they
+/// can still be announced if the phone comes closer.
 ///
 /// A failed lookup ([lookUp] returns null) changes nothing, so the next pass
 /// still announces what this one could not fetch.
@@ -100,7 +111,9 @@ Future<void> checkNearbyReports({
   final seen = decodeSeenReports(await load());
   final fresh = [
     for (final row in rows)
-      if (!(seen?.containsKey(row['key']) ?? false)) row,
+      if ((row['distance'] as num) <= reportAlertRadiusKm &&
+          !(seen?.containsKey(row['key']) ?? false))
+        row,
   ];
   debugPrint('checkNearbyReports: ${rows.length} nearby, ${fresh.length} new');
   if (shouldNotifyReports(firstRun: seen == null, numFlights: fresh.length)) {
@@ -270,8 +283,8 @@ Future<void> _updatePosition() async {
 
   if (_lastKnownPosition == null) {
     try {
-      final double? lat = await HomeWidget.getWidgetData<double>('last_latitude');
-      final double? lon = await HomeWidget.getWidgetData<double>('last_longitude');
+      final double? lat = await HomeWidget.getWidgetData<double>(savedLatitudeKey);
+      final double? lon = await HomeWidget.getWidgetData<double>(savedLongitudeKey);
       if (lat != null && lon != null) {
         _lastKnownPosition = syntheticPosition(lat, lon);
         debugPrint("Restored last known location from cache");
@@ -280,12 +293,8 @@ Future<void> _updatePosition() async {
       debugPrint("Failed to read location cache: $e");
     }
   } else {
-    try {
-      await HomeWidget.saveWidgetData<double>('last_latitude', _lastKnownPosition!.latitude);
-      await HomeWidget.saveWidgetData<double>('last_longitude', _lastKnownPosition!.longitude);
-    } catch (e) {
-      debugPrint("Failed to save position to cache: $e");
-    }
+    await savePosition(
+        _lastKnownPosition!.latitude, _lastKnownPosition!.longitude);
   }
 }
 
@@ -345,6 +354,29 @@ void backgroundFetchHeadlessTask(HeadlessEvent task) async {
   }
 }
 
+/// The saved name of the place the background work is using, or null.
+Future<String?> _alertPlaceName() async {
+  final position = _lastKnownPosition;
+  return position == null
+      ? null
+      : loadPlaceName(position.latitude, position.longitude);
+}
+
+/// Text of the nearby-report alert. It says which [place] the distance is
+/// measured from, because that can be a town the user has since left.
+String reportAlertBody(
+        AppLocalizations t, int numFlights, int closestKm, String? place) =>
+    place == null
+        ? t.notifReportBody(numFlights, reportWindowMinutes, closestKm)
+        : t.notifReportBodyPlace(
+            numFlights, reportWindowMinutes, closestKm, place);
+
+/// Text of the Prime-day alert, led by the [place] the forecast is for.
+String primeAlertBody(AppLocalizations t, int oneIn, String? place) {
+  final body = t.notifPrimeBody(oneIn);
+  return place == null ? body : t.notifForPlace(place, body);
+}
+
 /// Alerts the user to flights other people reported nearby since the last
 /// successful check. See [checkNearbyReports].
 Future<void> getReportedFlightsNearMe() => checkNearbyReports(
@@ -370,7 +402,8 @@ Future<void> getReportedFlightsNearMe() => checkNearbyReports(
         await FlutterLocalNotificationsPlugin().show(
           id: notificationIdReport,
           title: t.notifReportTitle,
-          body: t.notifReportBody(numFlights, reportWindowMinutes, closestKm),
+          body: reportAlertBody(
+              t, numFlights, closestKm, await _alertPlaceName()),
           notificationDetails: const NotificationDetails(
             android: AndroidNotificationDetails(
               notificationChannelIdReport,
@@ -469,7 +502,7 @@ Future<void> getServicePercentage() async {
       flutterLocalNotificationsPlugin.show(
         id: notificationIdPercentage,
         title: t.notifPrimeTitle,
-        body: t.notifPrimeBody(n),
+        body: primeAlertBody(t, n, await _alertPlaceName()),
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             notificationChannelIdPercentage,

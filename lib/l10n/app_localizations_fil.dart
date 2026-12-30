@@ -387,8 +387,6 @@ class AppLocalizationsFil extends AppLocalizations {
       locale: localeName,
       other:
           '$n lipad ang naiulat sa loob ng 500 km sa nakaraang 24 oras — tingnan ang mapa!',
-      one:
-          '1 lipad ang naiulat sa loob ng 500 km sa nakaraang 24 oras — tingnan ang mapa!',
     );
     return '$_temp0';
   }
@@ -399,7 +397,29 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String notifReportBody(int n, int minutes, int distance) {
-    return 'May $n lipad na naiulat sa nakaraang $minutes minuto, ang pinakamalapit ay $distance km ang layo...';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n lipad ang naiulat sa nakaraang $minutes minuto, ang pinakamalapit ay $distance km ang layo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifReportBodyPlace(int n, int minutes, int distance, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n lipad ang naiulat sa nakaraang $minutes minuto, ang pinakamalapit ay $distance km mula sa $place.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifForPlace(String place, String text) {
+    return '$place: $text';
   }
 
   @override

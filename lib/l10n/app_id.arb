@@ -110,7 +110,9 @@
   "snackReportNotSaved": "Laporan Anda tidak dapat disimpan. Coba lagi nanti.",
   "snackNearbyFlights": "{n, plural, other{{n} penerbangan dilaporkan dalam 500 km selama 24 jam terakhir — lihat peta!}}",
   "notifReportTitle": "Penerbangan kawin dilaporkan di dekat Anda!",
-  "notifReportBody": "Ada {n} penerbangan dilaporkan dalam {minutes} menit terakhir, terdekat {distance} km...",
+  "notifReportBody": "{n, plural, other{{n} penerbangan dilaporkan dalam {minutes} menit terakhir, terdekat berjarak {distance} km.}}",
+  "notifReportBodyPlace": "{n, plural, other{{n} penerbangan dilaporkan dalam {minutes} menit terakhir, terdekat {distance} km dari {place}.}}",
+  "notifForPlace": "{place}: {text}",
   "notifPrimeTitle": "Kondisi prima untuk penerbangan kawin!",
   "notifPrimeBody": "Hari langka untuk musim Anda - sekitar 1 dari {n} hari seperti ini ada laporan penerbangan."
 }

@@ -1,4 +1,4 @@
-New: zoom in one level closer on the map, with the names of smaller towns.
-Improved: ratings now compare each day with the average for your area, and Promising and Prime better match when flights are reported.
-Fixed: some flights reported near you were never announced, and some were announced twice.
-Improved: the hourly chart shows more of the good hours, and background updates are more reliable.
+Fixed: after you travel, the app moves to your new location as soon as you open it, and so do its alerts and widget.
+Improved: flight alerts say which place they are measured from, and only cover flights within 150 km.
+Fixed: looking up another place no longer changes where your alerts are for.
+Improved: less data and battery used while the app is in the background.

@@ -110,7 +110,9 @@
   "snackReportNotSaved": "No se pudo guardar tu informe. Inténtalo de nuevo más tarde.",
   "snackNearbyFlights": "{n, plural, =1{1 vuelo reportado a menos de 500 km en las últimas 24 h — ¡mira el mapa!} other{{n} vuelos reportados a menos de 500 km en las últimas 24 h — ¡mira el mapa!}}",
   "notifReportTitle": "¡Vuelo nupcial reportado cerca!",
-  "notifReportBody": "Hay {n} vuelos reportados en los últimos {minutes} minutos; el más cercano a {distance} km...",
+  "notifReportBody": "{n, plural, =1{1 vuelo reportado en los últimos {minutes} minutos, a {distance} km.} other{{n} vuelos reportados en los últimos {minutes} minutos; el más cercano, a {distance} km.}}",
+  "notifReportBodyPlace": "{n, plural, =1{1 vuelo reportado en los últimos {minutes} minutos, a {distance} km de {place}.} other{{n} vuelos reportados en los últimos {minutes} minutos; el más cercano, a {distance} km de {place}.}}",
+  "notifForPlace": "{place}: {text}",
   "notifPrimeTitle": "¡Condiciones óptimas para vuelos nupciales!",
   "notifPrimeBody": "Un día raro para tu temporada - aproximadamente 1 de cada {n} días como este registra vuelos."
 }
