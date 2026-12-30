@@ -1,4 +1,4 @@
-Nieuw: je kunt op de kaart één niveau verder inzoomen en ziet de namen van kleinere plaatsen.
-Verbeterd: de niveaus vergelijken elke dag nu met het gemiddelde in jouw omgeving, en 'Veelbelovend' en 'Uitstekend' sluiten beter aan bij de gemelde vluchten.
-Opgelost: voor sommige vluchten die in de buurt waren gemeld kwam geen melding, en voor andere kwamen er twee.
-Verbeterd: de uurgrafiek toont meer van de goede uren, en updates op de achtergrond zijn betrouwbaarder.
+Opgelost: na een reis schakelt de app over naar je nieuwe locatie zodra je hem opent, net als de meldingen en de widget.
+Verbeterd: vluchtmeldingen vermelden vanaf welke plaats de afstand is gemeten en gelden alleen voor vluchten binnen 150 km.
+Opgelost: een andere plaats opzoeken verandert de locatie van je meldingen niet meer.
+Verbeterd: minder data- en batterijgebruik op de achtergrond.

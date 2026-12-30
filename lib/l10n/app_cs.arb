@@ -110,7 +110,9 @@
   "snackReportNotSaved": "Hlášení se nepodařilo uložit. Zkuste to prosím později.",
   "snackNearbyFlights": "{n, plural, =1{1 let nahlášen do 500 km za posledních 24 h — mrkněte na mapu!} few{{n} lety nahlášeny do 500 km za posledních 24 h — mrkněte na mapu!} other{{n} letů nahlášeno do 500 km za posledních 24 h — mrkněte na mapu!}}",
   "notifReportTitle": "Poblíž nahlášen svatební let!",
-  "notifReportBody": "Za posledních {minutes} minut bylo nahlášeno {n} letů, nejbližší {distance} km daleko...",
+  "notifReportBody": "{n, plural, =1{Za posledních {minutes} minut byl nahlášen 1 let, {distance} km daleko.} few{Za posledních {minutes} minut byly nahlášeny {n} lety, nejbližší {distance} km daleko.} other{Za posledních {minutes} minut bylo nahlášeno {n} letů, nejbližší {distance} km daleko.}}",
+  "notifReportBodyPlace": "{n, plural, =1{Za posledních {minutes} minut byl nahlášen 1 let, {distance} km od místa {place}.} few{Za posledních {minutes} minut byly nahlášeny {n} lety, nejbližší {distance} km od místa {place}.} other{Za posledních {minutes} minut bylo nahlášeno {n} letů, nejbližší {distance} km od místa {place}.}}",
+  "notifForPlace": "{place}: {text}",
   "notifPrimeTitle": "Vynikající podmínky pro svatební lety!",
   "notifPrimeBody": "Vzácný den vaší sezóny - lety se hlásí zhruba v 1 z {n} takových dní."
 }

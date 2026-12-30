@@ -127,8 +127,12 @@
   "snackNearbyFlights": "{n, plural, =1{1 flight reported within 500 km in the last 24 h — see the map!} other{{n} flights reported within 500 km in the last 24 h — see the map!}}",
   "@snackNearbyFlights": {"placeholders": {"n": {"type": "int"}}},
   "notifReportTitle": "Current reported local nuptial flight!",
-  "notifReportBody": "There are {n} reported flights in the last {minutes} minutes with the nearest {distance} km away...",
+  "notifReportBody": "{n, plural, =1{1 flight was reported in the last {minutes} minutes, {distance} km away.} other{{n} flights were reported in the last {minutes} minutes, the nearest {distance} km away.}}",
   "@notifReportBody": {"placeholders": {"n": {"type": "int"}, "minutes": {"type": "int"}, "distance": {"type": "int"}}},
+  "notifReportBodyPlace": "{n, plural, =1{1 flight was reported in the last {minutes} minutes, {distance} km from {place}.} other{{n} flights were reported in the last {minutes} minutes, the nearest {distance} km from {place}.}}",
+  "@notifReportBodyPlace": {"placeholders": {"n": {"type": "int"}, "minutes": {"type": "int"}, "distance": {"type": "int"}, "place": {"type": "String"}}},
+  "notifForPlace": "{place}: {text}",
+  "@notifForPlace": {"placeholders": {"place": {"type": "String"}, "text": {"type": "String"}}},
   "notifPrimeTitle": "Prime conditions for nuptial flights!",
   "notifPrimeBody": "A rare day for your season - about 1 in {n} days like this see reported flights.",
   "@notifPrimeBody": {"placeholders": {"n": {"type": "int"}}}

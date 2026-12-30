@@ -74,7 +74,9 @@ lib/
     report_api.dart          # Reporting facade + injectable REST ApiClient
                            #   (no client database credentials)
     units.dart             # metric/imperial display preference
-    geo.dart               # syntheticPosition() helper
+    geo.dart               # syntheticPosition(), hasMovedFrom() helpers
+    saved_place.dart       # position + name the background work uses
+    foreground_refresh.dart # reload on screen only, and on return
     install_id.dart        # anonymous per-install UUID
   models/
     forest_model.dart      # RandomForest predict_proba walker (JSON assets)
@@ -135,6 +137,7 @@ geocoding calls are free-tier. Per cache-miss:
 | Foreground forecast | 1 (`/onecall`) | **2** (1h + 1day) | 4.0 splits the endpoints; inherent to the migration |
 | Historical | ~1/day (`/timemachine`) | ~1/day (1h timeline) | 30-day cache, keyed per day+location |
 | Background refresh | 1 | **1** (`fetchDailyWeather`) | hourly leg deliberately not fetched |
+| Return to the app | — | as foreground | only when over 5 km away or the page is an hour old (`ForegroundRefresh`); never while hidden |
 | Lead-up collection | — | **0** | piggybacks the daily call |
 | 3.0 fallback | — | **+1 per failed leg** | only when a 4.0 hourly or daily request fails (not on 429); not cached |
 | Backfill script | — | 1/row, one-time | operator-run, throttled 1 rps |

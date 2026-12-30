@@ -67,6 +67,26 @@ void main() {
       expect(alerts, [(1, 12)]);
     });
 
+    test('a sighting too far off to be local is not announced', () async {
+      await pass([]);
+      await pass([report('far', reportAlertRadiusKm + 1)]);
+      expect(alerts, isEmpty);
+      await pass([
+        report('far', reportAlertRadiusKm + 1),
+        report('edge', reportAlertRadiusKm),
+      ]);
+      expect(alerts, [(1, reportAlertRadiusKm)]);
+    });
+
+    test('a distant sighting is announced once the phone comes closer',
+        () async {
+      await pass([]);
+      await pass([report('a', 448)]);
+      await pass([report('a', 65)], after: const Duration(minutes: 30));
+      await pass([report('a', 65)], after: const Duration(minutes: 45));
+      expect(alerts, [(1, 65)]);
+    });
+
     test('a failed check loses nothing', () async {
       // The regression: the check time was saved before the lookup, and a
       // failed lookup looked like "no flights", so everything reported while

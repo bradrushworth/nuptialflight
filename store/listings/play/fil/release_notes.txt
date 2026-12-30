@@ -1,4 +1,4 @@
-Bago: mas mailalapit nang isang antas ang mapa at makikita ang pangalan ng mas maliliit na bayan.
-Pinahusay: inihahambing na ngayon ng mga rating ang bawat araw sa karaniwan sa inyong lugar, at mas tugma na ang Promising at Prime sa mga naiulat na lipad.
-Inayos: hindi nag-aabiso ang app sa ilang lipad na naiulat malapit sa iyo, at dalawang beses itong nag-aabiso sa iba.
-Pinahusay: mas maraming magandang oras ang ipinapakita ng tsart kada oras, at mas maaasahan na ang mga update sa background.
+Inayos: pagkatapos bumiyahe, lilipat agad ang app sa bago mong lokasyon kapag binuksan mo ito, pati ang mga abiso at widget.
+Pinahusay: sinasabi na ng mga abiso kung saang lugar sinusukat ang layo, at para lang ang mga ito sa mga lipad sa loob ng 150 km.
+Inayos: hindi na nababago ang lugar ng iyong mga abiso kapag naghanap ka ng ibang lugar.
+Pinahusay: mas kaunting data at baterya ang gamit sa background.

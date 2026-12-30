@@ -110,7 +110,9 @@
   "snackReportNotSaved": "Ihre Meldung konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
   "snackNearbyFlights": "{n, plural, =1{1 Flug in den letzten 24 h im Umkreis von 500 km gemeldet — zur Karte!} other{{n} Flüge in den letzten 24 h im Umkreis von 500 km gemeldet — zur Karte!}}",
   "notifReportTitle": "Hochzeitsflug in Ihrer Nähe gemeldet!",
-  "notifReportBody": "{n} gemeldete Flüge in den letzten {minutes} Minuten, der nächste {distance} km entfernt...",
+  "notifReportBody": "{n, plural, =1{1 Flug in den letzten {minutes} Minuten gemeldet, {distance} km entfernt.} other{{n} Flüge in den letzten {minutes} Minuten gemeldet, der nächste {distance} km entfernt.}}",
+  "notifReportBodyPlace": "{n, plural, =1{1 Flug in den letzten {minutes} Minuten gemeldet, {distance} km von {place} entfernt.} other{{n} Flüge in den letzten {minutes} Minuten gemeldet, der nächste {distance} km von {place} entfernt.}}",
+  "notifForPlace": "{place}: {text}",
   "notifPrimeTitle": "Erstklassige Bedingungen für Hochzeitsflüge!",
   "notifPrimeBody": "Ein seltener Tag für Ihre Saison - etwa an 1 von {n} Tagen wie diesem werden Flüge gemeldet."
 }

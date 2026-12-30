@@ -396,7 +396,37 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String notifReportBody(int n, int minutes, int distance) {
-    return '$n zgłoszonych lotów w ciągu ostatnich $minutes minut, najbliższy $distance km stąd...';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n lotów zgłoszonych w ciągu ostatnich $minutes minut, najbliższy $distance km stąd.',
+      few:
+          '$n loty zgłoszone w ciągu ostatnich $minutes minut, najbliższy $distance km stąd.',
+      one:
+          '1 lot zgłoszony w ciągu ostatnich $minutes minut, $distance km stąd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifReportBodyPlace(int n, int minutes, int distance, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n lotów zgłoszonych w ciągu ostatnich $minutes minut, najbliższy $distance km od miejscowości $place.',
+      few:
+          '$n loty zgłoszone w ciągu ostatnich $minutes minut, najbliższy $distance km od miejscowości $place.',
+      one:
+          '1 lot zgłoszony w ciągu ostatnich $minutes minut, $distance km od miejscowości $place.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifForPlace(String place, String text) {
+    return '$place: $text';
   }
 
   @override

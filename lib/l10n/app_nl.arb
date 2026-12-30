@@ -110,7 +110,9 @@
   "snackReportNotSaved": "Je melding kon niet worden opgeslagen. Probeer het later opnieuw.",
   "snackNearbyFlights": "{n, plural, =1{1 vlucht gemeld binnen 500 km in de laatste 24 u — bekijk de kaart!} other{{n} vluchten gemeld binnen 500 km in de laatste 24 u — bekijk de kaart!}}",
   "notifReportTitle": "Bruidsvlucht in de buurt gemeld!",
-  "notifReportBody": "Er zijn {n} vluchten gemeld in de laatste {minutes} minuten, de dichtstbijzijnde op {distance} km...",
+  "notifReportBody": "{n, plural, =1{1 vlucht gemeld in de laatste {minutes} minuten, op {distance} km afstand.} other{{n} vluchten gemeld in de laatste {minutes} minuten, de dichtstbijzijnde op {distance} km afstand.}}",
+  "notifReportBodyPlace": "{n, plural, =1{1 vlucht gemeld in de laatste {minutes} minuten, op {distance} km van {place}.} other{{n} vluchten gemeld in de laatste {minutes} minuten, de dichtstbijzijnde op {distance} km van {place}.}}",
+  "notifForPlace": "{place}: {text}",
   "notifPrimeTitle": "Uitstekende omstandigheden voor bruidsvluchten!",
   "notifPrimeBody": "Een zeldzame dag voor jouw seizoen - ongeveer 1 op {n} dagen zoals deze ziet gemelde vluchten."
 }

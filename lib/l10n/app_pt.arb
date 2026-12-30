@@ -110,7 +110,9 @@
   "snackReportNotSaved": "Não foi possível salvar seu relato. Tente novamente mais tarde.",
   "snackNearbyFlights": "{n, plural, =1{1 voo relatado num raio de 500 km nas últimas 24 h — veja o mapa!} other{{n} voos relatados num raio de 500 km nas últimas 24 h — veja o mapa!}}",
   "notifReportTitle": "Voo nupcial relatado por perto!",
-  "notifReportBody": "Há {n} voos relatados nos últimos {minutes} minutos, o mais próximo a {distance} km...",
+  "notifReportBody": "{n, plural, =1{1 voo relatado nos últimos {minutes} minutos, a {distance} km.} other{{n} voos relatados nos últimos {minutes} minutos, o mais próximo a {distance} km.}}",
+  "notifReportBodyPlace": "{n, plural, =1{1 voo relatado nos últimos {minutes} minutos, a {distance} km de {place}.} other{{n} voos relatados nos últimos {minutes} minutos, o mais próximo a {distance} km de {place}.}}",
+  "notifForPlace": "{place}: {text}",
   "notifPrimeTitle": "Condições excelentes para voos nupciais!",
   "notifPrimeBody": "Um dia raro para a sua estação - cerca de 1 em cada {n} dias como este registra voos."
 }

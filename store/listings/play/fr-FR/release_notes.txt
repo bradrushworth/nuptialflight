@@ -1,4 +1,4 @@
-Nouveau : la carte se rapproche d'un niveau de plus et affiche le nom des petites villes.
-Amélioré : les niveaux comparent désormais chaque jour à la moyenne de votre région, et « Prometteur » et « Idéal » correspondent mieux aux vols signalés.
-Corrigé : certains vols signalés près de chez vous n'étaient pas annoncés, et d'autres l'étaient deux fois.
-Amélioré : le graphique horaire montre davantage d'heures favorables, et les mises à jour en arrière-plan sont plus fiables.
+Corrigé : après un voyage, l'application passe à votre nouvelle position dès son ouverture, tout comme les alertes et le widget.
+Amélioré : les alertes de vol indiquent le lieu à partir duquel la distance est mesurée et se limitent aux vols à moins de 150 km.
+Corrigé : rechercher un autre lieu ne change plus celui de vos alertes.
+Amélioré : moins de données et de batterie utilisées en arrière-plan.

@@ -1,4 +1,4 @@
-Baharu: peta boleh dizum satu tahap lebih dekat dan memaparkan nama pekan yang lebih kecil.
-Ditambah baik: penarafan kini membandingkan setiap hari dengan purata di kawasan anda, dan "Menjanjikan" serta "Terbaik" lebih sepadan dengan laporan penerbangan.
-Dibaiki: sesetengah penerbangan yang dilaporkan berdekatan anda tidak dimaklumkan, dan sesetengah yang lain dimaklumkan dua kali.
-Ditambah baik: carta jam menunjukkan lebih banyak waktu yang baik, dan kemas kini latar belakang lebih stabil.
+Dibaiki: selepas perjalanan, aplikasi beralih ke lokasi baharu sebaik sahaja dibuka, begitu juga pemberitahuan dan widget.
+Ditambah baik: pemberitahuan penerbangan menyatakan tempat jarak diukur, dan hanya untuk penerbangan dalam 150 km.
+Dibaiki: mencari tempat lain tidak lagi mengubah lokasi pemberitahuan anda.
+Ditambah baik: kurang data dan bateri digunakan di latar belakang.
